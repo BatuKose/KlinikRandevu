@@ -13,5 +13,6 @@ namespace Repositories.Contracts
         Task<User?> GetByUsernameAsync(string username);
         Task<User?> GetUserByRefreshTokenAsync(string refreshToken);
         Task UpdateRefreshTokenAsync(int userId, string refreshToken, DateTime expiry);
+        Task<User?> GetHastaUserByTc(string tckimlik);
     }
 }

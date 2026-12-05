@@ -14,7 +14,6 @@ namespace Entities.Data_Transfer_Objects.User
         public string kimlikNumarasi { get; set; }
         [Required]
         public string CepTelefon { get; set; }
-        public bool personel { get; set; }
         public bool aktifMi { get; set; }
         public string? yeniSifre { get; set; }
     }

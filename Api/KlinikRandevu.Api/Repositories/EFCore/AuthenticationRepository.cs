@@ -23,7 +23,7 @@ namespace Repositories.EFCore
         public async Task<User?> GetByUsernameAsync(string username)
         {
             return await _repositoryContext.Users
-                .FirstOrDefaultAsync(u => u.UserName == username || u.Email==username);
+                .FirstOrDefaultAsync(u => u.personel && (u.UserName == username || u.Email==username));
         }
 
         public async Task<User?> GetUserByRefreshTokenAsync(string refreshToken)
@@ -38,6 +38,10 @@ namespace Repositories.EFCore
             if (user is null) return;
             user.RefreshToken = refreshToken;
             user.RefreshTokenExpiry = expiry;
+        }
+        public async Task<User?>GetHastaUserByTc(string tckimlik)
+        {
+            return await _repositoryContext.Users.SingleOrDefaultAsync(u => u.AktifMi==true && u.personel==false && u.KimlikNumarasi==tckimlik);
         }
     }
 }

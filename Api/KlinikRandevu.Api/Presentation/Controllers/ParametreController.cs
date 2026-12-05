@@ -98,6 +98,30 @@ namespace Presentation.Controllers
             await _ServiceManager.SistemParametreService.UserGuncelleAsync(id, user);
             return NoContent();
         }
+        [HttpGet("hastakullanicilar")]
+        public async Task<IActionResult> HastaKullanicilariListele()
+        {
+            var liste = await _ServiceManager.SistemParametreService.HastaKullaniciListeleAsync();
+            return Ok(ApiResponse<List<UserListeDTO>>.SuccessResponse(liste));
+        }
+        [HttpPost("hastakullanici")]
+        public async Task<IActionResult> HastaKullaniciEkle([FromBody] HastaKullaniciEkleDTO hasta)
+        {
+            await _ServiceManager.SistemParametreService.HastaKullaniciEkleAsync(hasta);
+            return NoContent();
+        }
+        [HttpPut("hastakullanici/{id:int}")]
+        public async Task<IActionResult> HastaKullaniciGuncelle([FromRoute] int id, [FromBody] HastaKullaniciGuncelleDTO hasta)
+        {
+            await _ServiceManager.SistemParametreService.HastaKullaniciGuncelleAsync(id, hasta);
+            return NoContent();
+        }
+        [HttpDelete("hastakullanici/{id:int}")]
+        public async Task<IActionResult> HastaKullaniciSil([FromRoute] int id)
+        {
+            await _ServiceManager.SistemParametreService.HastaKullaniciSilAsync(id);
+            return NoContent();
+        }
         [HttpGet("smsayarlari")]
         public async Task<IActionResult> SmsConfigListele()
         {

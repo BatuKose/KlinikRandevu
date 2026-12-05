@@ -28,6 +28,13 @@ namespace Presentation.Controllers
             var result = await _ServiceManager.AuthenticationService.Login(login);
             return Ok(result);
         }
+        [HttpPost("Hastalogin")]
+        public async Task<IActionResult> HastaLogin([FromBody] HastaLoginDTO login)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var result = await _ServiceManager.AuthenticationService.HastaLogin(login);
+            return Ok(result);
+        }
 
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequestDTO request)

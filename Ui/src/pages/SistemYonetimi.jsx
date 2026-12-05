@@ -9,6 +9,7 @@ import SmsAyarlari from '../components/sistemYonetimi/SmsAyarlari';
 import EmailAyarlari from '../components/sistemYonetimi/EmailAyarlari';
 import RandevuIptalNedenleri from '../components/sistemYonetimi/RandevuIptalNedenleri';
 import Kullanicilar from '../components/sistemYonetimi/Kullanicilar';
+import HastaKullanicilar from '../components/sistemYonetimi/HastaKullanicilar';
 import './SistemYonetimi.css';
 import Bildirim from '../components/bildirim/Bildirim';
 
@@ -199,7 +200,13 @@ export default function SistemYonetimi() {
           className={`tab-btn ${aktifTab === 'kullanici' ? 'aktif' : ''}`}
           onClick={() => setAktifTab('kullanici')}
         >
-          Kullanıcılar
+          Personel Kullanıcıları
+        </button>
+        <button
+          className={`tab-btn ${aktifTab === 'hastaKullanici' ? 'aktif' : ''}`}
+          onClick={() => setAktifTab('hastaKullanici')}
+        >
+          Hasta Kullanıcıları
         </button>
         <button
           className={`tab-btn ${aktifTab === 'doktor' ? 'aktif' : ''}`}
@@ -322,6 +329,12 @@ export default function SistemYonetimi() {
       {aktifTab === 'kullanici' && (
         <div className="icerik">
           <Kullanicilar />
+        </div>
+      )}
+
+      {aktifTab === 'hastaKullanici' && (
+        <div className="icerik">
+          <HastaKullanicilar />
         </div>
       )}
 

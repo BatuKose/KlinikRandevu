@@ -54,13 +54,13 @@ namespace Repositories.EFCore
         }
         public bool aynıUsernameVarmi(string username)
         {
-            bool userVarmi = _repositoryContext.Users.Any(u=>u.UserName==username);
+            bool userVarmi = _repositoryContext.Users.Any(u=>u.personel && u.UserName==username);
             return userVarmi;
         }
 
-        public bool ayniEpostaVarmi(string eposta, int haricUserId = 0)
+        public bool ayniEpostaVarmi(string eposta, int haricUserId = 0, bool personel = true)
         {
-            bool epostaVarmi = _repositoryContext.Users.Any(e => e.Email==eposta && e.AktifMi==true && e.UserID != haricUserId);
+            bool epostaVarmi = _repositoryContext.Users.Any(e => e.Email==eposta && e.AktifMi==true && e.personel==personel && e.UserID != haricUserId);
             return epostaVarmi;
         }
         public async Task<GetEmailConfigDTO?> GetEmail()
@@ -136,20 +136,21 @@ namespace Repositories.EFCore
         {
             _repositoryContext.RandevuIptalNedenleri.Add(entity);
         }
-        public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0)
+        public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0, bool personel = true)
         {
-            var result = _repositoryContext.Users.Any(x => x.CepTelefon.Equals(telefon) && x.AktifMi==true && x.UserID != haricUserId);
+            var result = _repositoryContext.Users.Any(x => x.CepTelefon.Equals(telefon) && x.AktifMi==true && x.personel==personel && x.UserID != haricUserId);
             return result;
         }
-        public bool SistemdeKimlikNumarasiMevcutMu(string tc, int haricUserId = 0)
+        public bool SistemdeKimlikNumarasiMevcutMu(string tc, int haricUserId = 0, bool personel = true)
         {
-            var result =  _repositoryContext.Users.Any(x=>x.KimlikNumarasi.Equals(tc) && x.AktifMi==true && x.UserID != haricUserId);
+            var result =  _repositoryContext.Users.Any(x=>x.KimlikNumarasi.Equals(tc) && x.AktifMi==true && x.personel==personel && x.UserID != haricUserId);
             return result;
         }
-        public async Task<List<User>> UserListele()
+        public async Task<List<User>> UserListele(bool personel)
         {
             return await _repositoryContext.Users
                 .AsNoTracking()
+                .Where(x => x.personel == personel)
                 .OrderByDescending(x => x.AktifMi)
                 .ThenBy(x => x.Name)
                 .ThenBy(x => x.Surname)

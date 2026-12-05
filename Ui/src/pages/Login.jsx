@@ -6,8 +6,14 @@ import './Login.css';
 import Bildirim from '../components/bildirim/Bildirim';
 import TemaButonu from '../components/ui/TemaButonu';
 
+const GIRIS_TIPLERI = [
+  { deger: 'personel', etiket: 'Personel Girişi' },
+  { deger: 'hasta', etiket: 'Hasta Girişi' },
+];
+
 export default function Login() {
-  const [username, setUsername] = useState('');
+  const [girisTipi, setGirisTipi] = useState('personel');
+  const [kimlik, setKimlik] = useState('');
   const [password, setPassword] = useState('');
   const [hata, setHata] = useState('');
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -16,18 +22,37 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const hedefYol = location.state?.from?.pathname || '/';
+  const hastaGirisi = girisTipi === 'hasta';
+
+  const girisTipiDegistir = (tip) => {
+    if (tip === girisTipi || yukleniyor) return;
+    setGirisTipi(tip);
+    setKimlik('');
+    setPassword('');
+    setHata('');
+  };
+
+  const kimlikDegisti = (e) => {
+    const deger = e.target.value;
+    setKimlik(hastaGirisi ? deger.replace(/\D/g, '').slice(0, 11) : deger);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
-      setHata('Kullanıcı adı ve şifre zorunludur');
+    const girilenKimlik = kimlik.trim();
+    if (!girilenKimlik || !password.trim()) {
+      setHata(hastaGirisi ? 'T.C. kimlik numarası ve şifre zorunludur' : 'Kullanıcı adı ve şifre zorunludur');
+      return;
+    }
+    if (hastaGirisi && !/^[1-9]\d{10}$/.test(girilenKimlik)) {
+      setHata('T.C. kimlik numarası 0 ile başlamayan 11 haneli olmalıdır');
       return;
     }
 
     setHata('');
     setYukleniyor(true);
     try {
-      await login(username.trim(), password);
+      await login(girilenKimlik, password, hastaGirisi);
       navigate(hedefYol, { replace: true });
     } catch (err) {
       setHata(getApiErrorMessage(err, 'Giriş başarısız'));
@@ -48,16 +73,37 @@ export default function Login() {
           </div>
           <div>
             <div className="login-baslik">Klinik Randevu</div>
-            <div className="login-alt">Yönetim Paneli</div>
+            <div className="login-alt">{hastaGirisi ? 'Hasta Paneli' : 'Yönetim Paneli'}</div>
           </div>
         </div>
 
+        <div className="login-tip-secici" role="radiogroup" aria-label="Giriş tipi">
+          {GIRIS_TIPLERI.map((t) => (
+            <button
+              key={t.deger}
+              type="button"
+              role="radio"
+              aria-checked={girisTipi === t.deger}
+              className={`login-tip-btn ${girisTipi === t.deger ? 'aktif' : ''}`}
+              onClick={() => girisTipiDegistir(t.deger)}
+              disabled={yukleniyor}
+            >
+              {t.etiket}
+            </button>
+          ))}
+        </div>
+
         <label className="login-alan">
-          <span>Kullanıcı Adı</span>
+          <span>{hastaGirisi ? 'T.C. Kimlik No' : 'Kullanıcı Adı'}</span>
           <input
+            key={girisTipi}
             type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            className={hastaGirisi ? 'ui-sayi' : undefined}
+            value={kimlik}
+            onChange={kimlikDegisti}
+            inputMode={hastaGirisi ? 'numeric' : undefined}
+            maxLength={hastaGirisi ? 11 : undefined}
+            placeholder={hastaGirisi ? '11 haneli T.C. kimlik no' : undefined}
             autoFocus
             autoComplete="username"
             disabled={yukleniyor}

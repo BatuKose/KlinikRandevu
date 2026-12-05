@@ -182,9 +182,11 @@ namespace Services
             _repositoryManager.Save();
         }
 
-        public async Task<List<UserListeDTO>> UserListeleAsync()
+        public Task<List<UserListeDTO>> UserListeleAsync() => KullaniciListele(personel: true);
+
+        private async Task<List<UserListeDTO>> KullaniciListele(bool personel)
         {
-            var liste = await _repositoryManager.SistemParametresi.UserListele();
+            var liste = await _repositoryManager.SistemParametresi.UserListele(personel);
             return liste.Select(x => new UserListeDTO
             {
                 UserID = x.UserID,
@@ -203,7 +205,7 @@ namespace Services
         {
             if (user == null) throw new BadRequestException("Kullanıcı bilgileri boş olamaz");
             var entity = await _repositoryManager.SistemParametresi.GetUserById(id);
-            if (entity is null) throw new NotFoundException("Kullanıcı bulunamadı");
+            if (entity is null || !entity.personel) throw new NotFoundException("Kullanıcı bulunamadı");
 
             var ad = user.name?.Trim();
             var soyad = user.surname?.Trim();
@@ -212,8 +214,6 @@ namespace Services
 
             var kimlikNumarasi = KimlikNumarasiDogrula(user.kimlikNumarasi);
             var standartCepTel = CepTelefonStandartla(user.CepTelefon);
-
-            // Kullanıcı kendi hesabını pasife alıp sistemden kilitlenmesin.
             var oturumUserId = _httpContextAccessor.HttpContext?.User?.FindFirst("UserID")?.Value;
             if (!user.aktifMi && oturumUserId == id.ToString())
                 throw new BadRequestException("Kendi hesabınızı pasif yapamazsınız");
@@ -225,9 +225,6 @@ namespace Services
                     throw new BadRequestException("e-posta girişi hatalı");
                 gelenEmail = user.email.Trim();
             }
-
-            // Tekillik kontrolleri yalnızca aktif kullanıcılar arasında yapılır (ekleme ile aynı kural);
-            // pasife alınan kullanıcı için gerekmez.
             if (user.aktifMi)
             {
                 if (gelenEmail != null && _repositoryManager.SistemParametresi.ayniEpostaVarmi(gelenEmail, id))
@@ -243,7 +240,6 @@ namespace Services
                 if (user.yeniSifre.Length <= 3)
                     throw new BadRequestException("Şifre 3 haneden büyük olmalıdır");
                 entity.Password = BCrypt.Net.BCrypt.HashPassword(user.yeniSifre);
-                // Şifre değişince açık oturumların yenilenememesi için refresh token düşürülür.
                 entity.RefreshToken = null;
                 entity.RefreshTokenExpiry = null;
             }
@@ -253,16 +249,137 @@ namespace Services
             entity.Email = gelenEmail;
             entity.KimlikNumarasi = kimlikNumarasi;
             entity.CepTelefon = standartCepTel;
-            entity.personel = user.personel;
             entity.AktifMi = user.aktifMi;
             if (!user.aktifMi)
             {
-                // Pasife alınan kullanıcı açık oturumunu refresh token ile uzatamasın.
                 entity.RefreshToken = null;
                 entity.RefreshTokenExpiry = null;
             }
             logYaz("KullaniciGuncelleme", id, "User");
             await _repositoryManager.saveAsyc();
+        }
+
+
+        public Task<List<UserListeDTO>> HastaKullaniciListeleAsync() => KullaniciListele(personel: false);
+
+        public async Task HastaKullaniciEkleAsync(HastaKullaniciEkleDTO hasta)
+        {
+            if (hasta == null) throw new BadRequestException("Hasta bilgileri boş olamaz");
+            var (ad, soyad) = AdSoyadDogrula(hasta.name, hasta.surname);
+            var kimlikNumarasi = KimlikNumarasiDogrula(hasta.kimlikNumarasi);
+            var standartCepTel = CepTelefonStandartla(hasta.CepTelefon);
+            var gelenEmail = EpostaDogrula(hasta.email);
+            SifreDogrula(hasta.password, zorunlu: true);
+            HastaTekillikKontrol(kimlikNumarasi, standartCepTel, gelenEmail, haricUserId: 0);
+
+            var entity = new User
+            {
+                UserName = kimlikNumarasi,
+                Name = ad,
+                Surname = soyad,
+                Email = gelenEmail,
+                KimlikNumarasi = kimlikNumarasi,
+                CepTelefon = standartCepTel,
+                Password = BCrypt.Net.BCrypt.HashPassword(hasta.password),
+                personel = false,
+                AktifMi = true
+            };
+            _repositoryManager.SistemParametresi.userekle(entity);
+            await _repositoryManager.saveAsyc();
+            logYaz("HastaKullaniciEkleme", entity.UserID, "User");
+            await _repositoryManager.saveAsyc();
+        }
+
+        public async Task HastaKullaniciGuncelleAsync(int id, HastaKullaniciGuncelleDTO hasta)
+        {
+            if (hasta == null) throw new BadRequestException("Hasta bilgileri boş olamaz");
+            var entity = await HastaKullaniciGetir(id);
+            var (ad, soyad) = AdSoyadDogrula(hasta.name, hasta.surname);
+            var kimlikNumarasi = KimlikNumarasiDogrula(hasta.kimlikNumarasi);
+            var standartCepTel = CepTelefonStandartla(hasta.CepTelefon);
+            var gelenEmail = EpostaDogrula(hasta.email);
+            var sifreDegisiyor = SifreDogrula(hasta.yeniSifre, zorunlu: false);
+
+            if (hasta.aktifMi)
+                HastaTekillikKontrol(kimlikNumarasi, standartCepTel, gelenEmail, haricUserId: id);
+
+            var oturumDusur = sifreDegisiyor || !hasta.aktifMi || entity.KimlikNumarasi != kimlikNumarasi;
+            if (sifreDegisiyor) entity.Password = BCrypt.Net.BCrypt.HashPassword(hasta.yeniSifre);
+            if (oturumDusur)
+            {
+                entity.RefreshToken = null;
+                entity.RefreshTokenExpiry = null;
+            }
+
+            entity.Name = ad;
+            entity.Surname = soyad;
+            entity.Email = gelenEmail;
+            entity.KimlikNumarasi = kimlikNumarasi;
+            entity.UserName = kimlikNumarasi;
+            entity.CepTelefon = standartCepTel;
+            entity.AktifMi = hasta.aktifMi;
+            logYaz("HastaKullaniciGuncelleme", id, "User");
+            await _repositoryManager.saveAsyc();
+        }
+
+        public async Task HastaKullaniciSilAsync(int id)
+        {
+            var entity = await HastaKullaniciGetir(id);
+            if (!entity.AktifMi) throw new BadRequestException("Hasta kullanıcısı zaten silinmiş");
+            entity.AktifMi = false;
+            entity.RefreshToken = null;
+            entity.RefreshTokenExpiry = null;
+            logYaz("HastaKullaniciSilme", id, "User");
+            await _repositoryManager.saveAsyc();
+        }
+
+        private async Task<User> HastaKullaniciGetir(int id)
+        {
+            var entity = await _repositoryManager.SistemParametresi.GetUserById(id);
+            if (entity is null || entity.personel) throw new NotFoundException("Hasta kullanıcısı bulunamadı");
+            return entity;
+        }
+
+        private void HastaTekillikKontrol(string kimlikNumarasi, string cepTelefon, string? email, int haricUserId)
+        {
+            var repo = _repositoryManager.SistemParametresi;
+            if (repo.SistemdeKimlikNumarasiMevcutMu(kimlikNumarasi, haricUserId, personel: false))
+                throw new BadRequestException("Bu T.C. kimlik numarası ile kayıtlı aktif bir hasta kullanıcısı mevcut");
+            if (repo.SistemdeCepTelefonuMevcutMu(cepTelefon, haricUserId, personel: false))
+                throw new BadRequestException("Bu cep telefonu ile kayıtlı aktif bir hasta kullanıcısı mevcut");
+            if (email != null && repo.ayniEpostaVarmi(email, haricUserId, personel: false))
+                throw new BadRequestException("Bu e-posta ile kayıtlı aktif bir hasta kullanıcısı mevcut");
+        }
+
+        private static (string ad, string soyad) AdSoyadDogrula(string? ad, string? soyad)
+        {
+            ad = ad?.Trim();
+            soyad = soyad?.Trim();
+            if (string.IsNullOrWhiteSpace(ad) || string.IsNullOrWhiteSpace(soyad))
+                throw new BadRequestException("Ad ve soyad boş olamaz");
+            if (ad.Length > 50 || soyad.Length > 50)
+                throw new BadRequestException("Ad ve soyad en fazla 50 karakter olabilir");
+            return (ad, soyad);
+        }
+
+        private static string? EpostaDogrula(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return null;
+            email = email.Trim();
+            if (!MailAddress.TryCreate(email, out _) || email.Length > 100)
+                throw new BadRequestException("e-posta girişi hatalı");
+            return email;
+        }
+
+        private static bool SifreDogrula(string? sifre, bool zorunlu)
+        {
+            if (string.IsNullOrWhiteSpace(sifre))
+            {
+                if (zorunlu) throw new BadRequestException("Şifre boş olamaz");
+                return false;
+            }
+            if (sifre.Length <= 3) throw new BadRequestException("Şifre 3 haneden büyük olmalıdır");
+            return true;
         }
 
         private static string KimlikNumarasiDogrula(string? kimlikNumarasi)
@@ -365,4 +482,4 @@ namespace Services
             return neden;
         }
     }
-}
+}

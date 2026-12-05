@@ -20,6 +20,10 @@ namespace Services.Contracts
         public void userEkle(userEkleDTO user);
         Task<List<UserListeDTO>> UserListeleAsync();
         Task UserGuncelleAsync(int id, userGuncelleDTO user);
+        Task<List<UserListeDTO>> HastaKullaniciListeleAsync();
+        Task HastaKullaniciEkleAsync(HastaKullaniciEkleDTO hasta);
+        Task HastaKullaniciGuncelleAsync(int id, HastaKullaniciGuncelleDTO hasta);
+        Task HastaKullaniciSilAsync(int id);
         Task<List<RandevuIptalNedeniListeDTO>> RandevuIptalNedenleriListeleAsync(bool sadeceAktif);
         Task<int> RandevuIptalNedeniEkleAsync(RandevuIptalNedeniKaydetDTO model);
         Task RandevuIptalNedeniGuncelleAsync(int id, RandevuIptalNedeniKaydetDTO model);

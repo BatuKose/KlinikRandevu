@@ -4,6 +4,13 @@ import { getApiErrorMessage } from '../../utils/apiError';
 import Bildirim from '../bildirim/Bildirim';
 import './EmailAyarlari.css';
 import './Kullanicilar.css';
+import {
+  cepTelefonHatasi,
+  cepTelefonSinirla,
+  cepTelefonTemizle,
+  kimlikHatasi,
+  telefonGoster,
+} from './kullaniciYardimci';
 
 // Ekleme: userEkleDTO · Güncelleme: userGuncelleDTO (kullanıcı adı değişmez, şifre boşsa korunur).
 const BOS_FORM = {
@@ -14,55 +21,8 @@ const BOS_FORM = {
   username: '',
   email: '',
   password: '',
-  personel: true,
   aktifMi: true,
 };
-
-// Backend ile aynı kural: 05xx / 5xx / 905xx / +905xx → 10 haneli 5xx numarası.
-// '+' ile başlayan +90 dışı numaralar uluslararası kabul edilir.
-function cepTelefonHatasi(tel) {
-  const ham = tel.trim();
-  let rakam = ham.replace(/\D/g, '');
-  if (ham.startsWith('+') && !rakam.startsWith('90')) {
-    return rakam.length >= 8 && rakam.length <= 15 ? '' : 'Cep telefonu numarası hatalı.';
-  }
-  if (rakam.startsWith('90') && rakam.length === 12) rakam = rakam.slice(2);
-  else if (rakam.startsWith('0') && rakam.length === 11) rakam = rakam.slice(1);
-  return /^5\d{9}$/.test(rakam) ? '' : 'Cep telefonu 5xx xxx xx xx formatında 10 haneli olmalıdır.';
-}
-
-// Yazarken/yapıştırırken telefonu sınırlar: sadece rakam, boşluk ve baştaki '+'.
-// Rakam sayısı girilen formata göre kesilir: 05xx → 11, 5xx → 10, 905xx / +905xx → 12, diğer +.. → 15.
-function cepTelefonSinirla(deger) {
-  let v = deger.replace(/[^\d+ ]/g, '').replace(/(?!^)\+/g, '');
-  const rakam = v.replace(/\D/g, '');
-  let maks;
-  if (v.startsWith('+')) maks = rakam === '' || rakam === '9' || rakam.startsWith('90') ? 12 : 15;
-  else if (rakam.startsWith('0')) maks = 11;
-  else if (rakam.startsWith('9')) maks = 12;
-  else maks = 10;
-
-  if (rakam.length <= maks) return v;
-  let sayac = 0;
-  let sonuc = '';
-  for (const c of v) {
-    if (/\d/.test(c)) {
-      if (sayac === maks) break;
-      sayac++;
-    }
-    sonuc += c;
-  }
-  return sonuc;
-}
-
-const kimlikHatasi = (tc) =>
-  /^[1-9]\d{10}$/.test(tc) ? '' : 'T.C. kimlik numarası 0 ile başlamayan 11 haneli olmalıdır.';
-
-// +905321234567 → 0532 123 45 67 (diğer formatlar olduğu gibi)
-function telefonGoster(tel) {
-  const m = /^\+90(5\d{2})(\d{3})(\d{2})(\d{2})$/.exec(tel || '');
-  return m ? `0${m[1]} ${m[2]} ${m[3]} ${m[4]}` : tel || '';
-}
 
 function KullaniciModal({ kullanici, onKaydet, onKapat }) {
   const duzenleme = !!kullanici;
@@ -76,7 +36,6 @@ function KullaniciModal({ kullanici, onKaydet, onKapat }) {
           cepTelefon: telefonGoster(kullanici.cepTelefon),
           username: kullanici.userName || '',
           email: kullanici.email || '',
-          personel: !!kullanici.personel,
           aktifMi: !!kullanici.aktifMi,
         }
       : BOS_FORM
@@ -105,11 +64,11 @@ function KullaniciModal({ kullanici, onKaydet, onKapat }) {
       name: form.name.trim(),
       surname: form.surname.trim(),
       kimlikNumarasi: form.kimlikNumarasi,
-      cepTelefon: form.cepTelefon.replace(/[^\d+]/g, ''),
+      cepTelefon: cepTelefonTemizle(form.cepTelefon),
       email: form.email.trim() || null,
     };
     const govde = duzenleme
-      ? { ...ortak, personel: form.personel, aktifMi: form.aktifMi, yeniSifre: form.password || null }
+      ? { ...ortak, aktifMi: form.aktifMi, yeniSifre: form.password || null }
       : { ...ortak, username: form.username.trim(), password: form.password };
 
     setYukleniyor(true);
@@ -205,10 +164,6 @@ function KullaniciModal({ kullanici, onKaydet, onKapat }) {
 
           {duzenleme ? (
             <div className="kullanici-secenekler">
-              <label className="iptal-nedeni-checkbox">
-                <input type="checkbox" name="personel" checked={form.personel} onChange={handleChange} />
-                <span>Personel</span>
-              </label>
               <label className="iptal-nedeni-checkbox">
                 <input type="checkbox" name="aktifMi" checked={form.aktifMi} onChange={handleChange} />
                 <span>Aktif</span>
@@ -330,7 +285,6 @@ export default function Kullanicilar() {
                 <th>T.C. Kimlik No</th>
                 <th>Cep Telefonu</th>
                 <th>E-posta</th>
-                <th>Tür</th>
                 <th>Durum</th>
                 <th>İşlem</th>
               </tr>
@@ -338,7 +292,7 @@ export default function Kullanicilar() {
             <tbody>
               {gosterilecek.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="bos-satir">Kullanıcı bulunamadı</td>
+                  <td colSpan={7} className="bos-satir">Kullanıcı bulunamadı</td>
                 </tr>
               ) : (
                 gosterilecek.map((k) => (
@@ -348,11 +302,6 @@ export default function Kullanicilar() {
                     <td className="ui-sayi">{k.kimlikNumarasi || <span className="kullanici-eksik">Girilmemiş</span>}</td>
                     <td className="ui-sayi">{telefonGoster(k.cepTelefon) || <span className="kullanici-eksik">Girilmemiş</span>}</td>
                     <td>{k.email || '—'}</td>
-                    <td>
-                      <span className={`badge ${k.personel ? 'badge-aktif' : 'badge-pasif'}`}>
-                        {k.personel ? 'Personel' : 'Diğer'}
-                      </span>
-                    </td>
                     <td>
                       <span className={`badge ${k.aktifMi ? 'badge-aktif' : 'badge-pasif'}`}>
                         {k.aktifMi ? 'Aktif' : 'Pasif'}

@@ -88,6 +88,49 @@
   opacity: 0.6;
 }
 
+.login-tip-secici {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--renk-arkaplan);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--radius);
+}
+
+.login-tip-btn {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--renk-metin-ikincil);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-kucuk);
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.login-tip-btn:hover:not(:disabled):not(.aktif) {
+  color: var(--renk-metin);
+}
+
+.login-tip-btn.aktif {
+  color: var(--renk-birincil);
+  background: var(--renk-kart);
+  border-color: var(--renk-kenar);
+  box-shadow: var(--golge-xs);
+}
+
+.login-tip-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--odak-halka);
+}
+
+.login-tip-btn:disabled {
+  cursor: not-allowed;
+}
+
 .login-buton {
   font-family: inherit;
   font-size: 0.9rem;

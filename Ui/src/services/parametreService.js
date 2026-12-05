@@ -8,6 +8,10 @@ export const parametreService = {
   kullaniciEkle: (data) => api.post('/SistemParametreleri/kullaniciekle', data),
   kullanicilariGetir: () => api.get('/SistemParametreleri/kullanicilar'),
   kullaniciGuncelle: (id, data) => api.put(`/SistemParametreleri/kullaniciguncelle/${id}`, data),
+  hastaKullanicilariGetir: () => api.get('/SistemParametreleri/hastakullanicilar'),
+  hastaKullaniciEkle: (data) => api.post('/SistemParametreleri/hastakullanici', data),
+  hastaKullaniciGuncelle: (id, data) => api.put(`/SistemParametreleri/hastakullanici/${id}`, data),
+  hastaKullaniciSil: (id) => api.delete(`/SistemParametreleri/hastakullanici/${id}`),
   loglariGetir: (baslangic, bitis, aksiyonTipi) =>
     api.get('/SistemParametreleri/loglar', { params: { baslangic, bitis, aksiyonTipi: aksiyonTipi || undefined } }),
   logTipleriniGetir: () => api.get('/SistemParametreleri/log-tipleri'),

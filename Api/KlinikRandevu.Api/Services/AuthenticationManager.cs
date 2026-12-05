@@ -171,6 +171,43 @@ namespace Services
             return await GenerateTokenResponseAsync(user);
         }
 
+        public async Task<TokenResponseDTO> HastaLogin(HastaLoginDTO loginDTO)
+        {
+            if (loginDTO is null
+                || string.IsNullOrWhiteSpace(loginDTO.tckimlik)
+                || string.IsNullOrWhiteSpace(loginDTO.password))
+                throw new BadRequestException("TC kimlik numarası ve şifre boş olamaz");
+
+            var tc = loginDTO.tckimlik.Trim();
+
+            if (tc.Length != 11 || !tc.All(char.IsDigit))
+                throw new BadRequestException("TC kimlik numarası 11 haneli olmalıdır");
+
+            var hastaKullanici = await _repositoryManager.Authentication.GetHastaUserByTc(tc);
+
+            bool girisBasarisiz;
+            if (hastaKullanici is null)
+            {
+                girisBasarisiz = true;
+            }
+            else
+            {
+                try
+                {
+                    girisBasarisiz = !BCrypt.Net.BCrypt.Verify(loginDTO.password, hastaKullanici.Password);
+                }
+                catch (SaltParseException ex)
+                {
+                    Console.WriteLine($" {ex} Bozuk hash formatı. Kullanıcı: {hastaKullanici.UserName}", hastaKullanici.UserName);
+                    girisBasarisiz = true;
+                }
+            }
+
+            if (girisBasarisiz)
+                throw new BadRequestException("TC kimlik numarası veya şifre hatalı");
+
+            return await GenerateTokenResponseAsync(hastaKullanici!);
+        }
         public async Task<TokenResponseDTO> RefreshTokenAsync(string refreshToken)
         {
             var user = await _repositoryManager.Authentication.GetUserByRefreshTokenAsync(refreshToken);
@@ -183,7 +220,7 @@ namespace Services
 
         private async Task<TokenResponseDTO> GenerateTokenResponseAsync(User user)
         {
-            var accessToken = GenerateAccessToken(user.UserName, user.UserID);
+            var accessToken = GenerateAccessToken(user.UserName, user.UserID,user.personel);
             var newRefreshToken = GenerateRefreshToken();
 
             await _repositoryManager.Authentication.UpdateRefreshTokenAsync(user.UserID, newRefreshToken, DateTime.UtcNow.AddDays(7));
@@ -196,7 +233,7 @@ namespace Services
             };
         }
 
-        private string GenerateAccessToken(string username, int userId)
+        private string GenerateAccessToken(string username, int userId,bool personel)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["jwt:Key"]));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -204,7 +241,8 @@ namespace Services
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, username),
-                new Claim("UserID", userId.ToString())
+                new Claim("UserID", userId.ToString()),
+                new Claim(ClaimTypes.Role, personel ? "Personel" : "Hasta")
             };
 
             var token = new JwtSecurityToken(

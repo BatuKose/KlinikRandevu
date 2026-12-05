@@ -30,8 +30,10 @@ export function AuthProvider({ children }) {
     return () => setOnAuthFailure(null);
   }, [logout]);
 
-  const login = useCallback(async (username, password) => {
-    const { data } = await authService.login(username, password);
+  const login = useCallback(async (kimlik, password, hastaGirisi = false) => {
+    const { data } = hastaGirisi
+      ? await authService.hastaLogin(kimlik, password)
+      : await authService.login(kimlik, password);
     tokenStorage.setTokens(data.accessToken, data.refreshToken);
     setUser(userFromAccessToken(data.accessToken));
   }, []);

@@ -17,7 +17,7 @@ namespace Repositories.Contracts
         Task<SistemParametresi?> MevcutById(int id);
         void userekle(User user);
         bool aynıUsernameVarmi(string username);
-        bool ayniEpostaVarmi(string eposta, int haricUserId = 0);
+        bool ayniEpostaVarmi(string eposta, int haricUserId = 0, bool personel = true);
         Task<GetEmailConfigDTO?> GetEmail();
         Task<List<EmailConfig>> EmailConfigListele();
         Task<EmailConfig?> EmailConfigGetirById(int id);
@@ -29,9 +29,9 @@ namespace Repositories.Contracts
         Task<bool> AyniIptalNedeniVarMi(string neden, int haricId);
         void RandevuIptalNedeniEkle(RandevuIptalNedenleri entity);
         // haricUserId: güncellemede kullanıcının kendi kaydı kontrol dışı tutulur.
-        public bool SistemdeKimlikNumarasiMevcutMu(string tc, int haricUserId = 0);
-        public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0);
-        Task<List<User>> UserListele();
+        public bool SistemdeKimlikNumarasiMevcutMu(string tc, int haricUserId = 0, bool personel = true);
+        public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0, bool personel = true);
+        Task<List<User>> UserListele(bool personel);
         Task<User?> GetUserById(int id);
     }
 }

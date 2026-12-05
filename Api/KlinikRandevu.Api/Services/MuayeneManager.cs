@@ -820,8 +820,8 @@ namespace Services
             if (muayeneTeshis == null || muayeneTeshis.Count == 0) throw new NotFoundException("Teşhis bulunamadı");
             var ilkTeshis = muayeneTeshis.First();
             bool teshisDahaOnceEklenmisMi = await _repositoryManager.Muayene.MuayenedeAyniTeshisdenVarmi(muayeneId, ilkTeshis.TheCode);
-            if (!teshisDahaOnceEklenmisMi) throw new BadRequestException($"{ilkTeshis.TheCode} {ilkTeshis.Title} bu teşhis hastanın " +
-                $"{muayeneId} numaralı sıra  kaydında mevcut.");
+            if (teshisDahaOnceEklenmisMi) throw new BadRequestException($"{ilkTeshis.TheCode} {ilkTeshis.Title} bu teşhis hastanın " +
+                $"{muayeneId} numaralı muayene kaydında zaten mevcut.");
 
             var muayeneTeshisEkle = new teshisler()
             {

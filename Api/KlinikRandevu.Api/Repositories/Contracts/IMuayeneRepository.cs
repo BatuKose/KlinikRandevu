@@ -54,7 +54,7 @@ namespace Repositories.Contracts
         Task<int> HastaninHicAktifMuayenesiOlduMU(int protokol);
         void teshisEkle(teshisler teshisler);
         Task<MuayeneKaydi?> GetMuayeneById(int id);
-        Task<bool> MuayenedeAyniTeshisdenVarmi(int sira, string tcode);
+        Task<bool> MuayenedeAyniTeshisdenVarmi(int muayeneId, string tcode);
         Task<bool> MuayenedeTeshisVarMı(int muayeneid);
         Task<List<JobHatirlatmaSorguDTO>> JobYarininRandevuluHastalari(DateTime basla, DateTime bitis);
         Task HatirlatmaMilUpte(IEnumerable<int> randevuIdler);

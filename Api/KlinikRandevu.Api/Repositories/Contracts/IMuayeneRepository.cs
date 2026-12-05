@@ -1,4 +1,5 @@
-﻿using Entities.Data_Transfer_Objects.Muayene;
+﻿using Entities.Data_Transfer_Objects.Job;
+using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Enums;
 using Entities.Models;
 using System;
@@ -118,5 +119,10 @@ namespace Repositories.Contracts
         Task<int> CalismaPlanindakiIleriRandevuSayisi(DoktorCalismaPlani plan);
         public Randevu? RandevuGetir(int id);
         public bool RandevuyaMuayeneAcilmisMi(int randevuId);
+        Task<List<KirimiziListeDto>> KirmiziListeyeEklencekHastalariGetir();
+        Task KirmiziListeyeEkleAsync(IEnumerable<long> hastaTcler);
+        Task<RandevuKirmiziListe?> KirmiziListeHastasınıGetir(long hastaTc);
+        Task<List<KirimiziListeDto>> KisitlamasiBitenleriGetir();
+        Task KirimiziListeKisitlamasiKalkanlariUpdatele(IEnumerable<long> hastaTcler);
     }
 }

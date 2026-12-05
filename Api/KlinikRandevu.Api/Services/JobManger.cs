@@ -509,5 +509,38 @@ namespace Services
                 return "Bilinmiyor";
             }
         }
+
+            public async Task RandevuKırmızıListeyeEkleme()
+            {
+                var yasaklanacakHastakar = new List<long>();
+                var hastalar = await  _repositoryManager.Muayene.KirmiziListeyeEklencekHastalariGetir();
+                if(hastalar is not null &&  hastalar.Count > 0)
+                {
+                    foreach(var  h in hastalar)
+                    {
+                        yasaklanacakHastakar.Add(h.HastaTc);
+                    }
+                }
+                if(yasaklanacakHastakar.Count > 0)
+                {
+                 await _repositoryManager.Muayene.KirmiziListeyeEkleAsync(yasaklanacakHastakar);
+                }
+            }
+        public async Task KirimiListeHastalarininDurumuKapatma()
+        {
+            var kisitlamasiKalkanlar = new List<long>();
+            var kisitlamasiBitenler = await _repositoryManager.Muayene.KisitlamasiBitenleriGetir();
+            if(kisitlamasiBitenler!=null && kisitlamasiBitenler.Count > 0)
+            {
+                foreach(var hasta in kisitlamasiBitenler)
+                {
+                    kisitlamasiKalkanlar.Add(hasta.HastaTc);
+                }
+                if(kisitlamasiKalkanlar.Count>0)
+                {
+                    await  _repositoryManager.Muayene.KirimiziListeKisitlamasiKalkanlariUpdatele(kisitlamasiKalkanlar);
+                }
+            }
+        }
     }
 }

@@ -16,5 +16,7 @@ namespace Services.Contracts
         Task RandevuBekletenHastalariBildir();
         Task RandevuOzelMesajGonder();
         Task LoginBilgiMailGonder(string username,string ip);
+        Task RandevuKırmızıListeyeEkleme();
+        Task KirimiListeHastalarininDurumuKapatma();
     }
 }

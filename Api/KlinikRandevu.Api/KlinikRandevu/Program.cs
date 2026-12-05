@@ -63,6 +63,10 @@ RecurringJob.AddOrUpdate<IJobService>(
     "30 0 * * *");
 RecurringJob.AddOrUpdate<IJobService>("randevu-ozel-mesaj-gonder",
     job=>job.RandevuOzelMesajGonder(), "30 0 * * *");
+RecurringJob.AddOrUpdate<IJobService>("kirmizi-liste-ekle",
+    job=>job.RandevuKýrmýzýListeyeEkleme(),"30 0 * * *");
+RecurringJob.AddOrUpdate<IJobService>("kirmizi-liste-cikar",
+    job => job.KirimiListeHastalarininDurumuKapatma(), "30 0 * * *");
 
 if (app.Environment.IsDevelopment())
 {

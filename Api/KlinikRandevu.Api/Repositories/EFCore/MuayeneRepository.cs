@@ -1,4 +1,5 @@
-﻿using Entities.Data_Transfer_Objects.Muayene;
+﻿using Entities.Data_Transfer_Objects.Job;
+using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Enums;
 using Entities.Models;
 using Microsoft.AspNetCore.Components.Web;
@@ -1224,6 +1225,59 @@ namespace Repositories.EFCore
                         where r.Id=@randevuId and m.IsActive=1 and r.iptal=0
                 ", sqlParams).AsEnumerable().First() > 0;
         }
+        public async Task<List<KirimiziListeDto>>KirmiziListeyeEklencekHastalariGetir()
+        {
+            return await _repositoryContext.Database.SqlQueryRaw<KirimiziListeDto>(
+                @"SELECT
+                        r.HastaTc
+                    FROM Randevular r
+                    LEFT JOIN RandevuKirmiziListe k
+                           ON k.HastaTc = r.HastaTc
+                          AND k.iptalMi = 0
+                          AND k.EklenmeTarihi >= DATEADD(MONTH, -3, CAST(GETDATE() AS DATE))
+                    WHERE r.RandevuyaGelmedi = 1
+                      AND r.iptal = 0
+                      AND r.RandevuTarihi >= DATEADD(MONTH, -3, CAST(GETDATE() AS DATE))
+                      AND r.RandevuTarihi <  GETDATE()
+                      AND k.Id IS NULL
+                    GROUP BY r.HastaTc
+                    HAVING COUNT(*) > 3"
+                ).ToListAsync();
+        }
+        public async Task KirmiziListeyeEkleAsync(IEnumerable<long> hastaTcler)
+        {
+            foreach (var grup in hastaTcler.Distinct().Chunk(1000))
+            {
+                var satirlar = string.Join(",", grup.Select(tc => $"({tc}, GETDATE(), 0)"));
+                var sql = $"INSERT INTO RandevuKirmiziListe (HastaTc, EklenmeTarihi, iptalMi) VALUES {satirlar}";
+                await _repositoryContext.Database.ExecuteSqlRawAsync(sql);
+            }
+        }
+        public async Task<RandevuKirmiziListe?>KirmiziListeHastasınıGetir(long hastaTc)
+        {
+            var result= await _repositoryContext.RandevuKirmiziListe.FirstOrDefaultAsync(x=>x.iptalMi==false && x.HastaTc==hastaTc);
+            return result;
+        }
+        public async Task<List<KirimiziListeDto>>KisitlamasiBitenleriGetir()
+        {
+            return await _repositoryContext.Database.SqlQueryRaw<KirimiziListeDto>(
+                @"SELECT k.HastaTc
+                FROM RandevuKirmiziListe k
+                WHERE k.iptalMi = 0
+                  AND k.EklenmeTarihi >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0)  
+                  AND k.EklenmeTarihi <  DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)"
+                ).ToListAsync();
+        }
+        public async Task KirimiziListeKisitlamasiKalkanlariUpdatele(IEnumerable<long> hastaTcler)
+        {
+            foreach (var grup in hastaTcler.Distinct().Chunk(1000))
+            {
+                var tcListesi = string.Join(",", grup);
+                var sql = $"update RandevuKirmiziListe set iptalMi=1 where HastaTc in ({tcListesi})";
+                await _repositoryContext.Database.ExecuteSqlRawAsync(sql);
+            }
+        }
+        
     }
 
 }

@@ -18,6 +18,7 @@ using Services.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -389,7 +390,27 @@ namespace Services
             var patientExists = await _repositoryManager.Muayene.hastaVarmi(plan.HastaTc);
             if (!patientExists)
                 throw new NotFoundException("Hasta bilgisi bulunamadı");
-
+            // kirmizi liste
+            var kirmiziListeParam = await _repositoryManager.SistemParametresi.GetirAsync("KIRMIZI_LISTE_HASTALARINI_RANDEVU_ALMASINI_ENGELLE");
+            if(kirmiziListeParam is null)
+            {
+                parametreEke("KIRMIZI_LISTE_HASTALARINI_RANDEVU_ALMASINI_ENGELLE");
+            }
+            var kirmiziListeParamDeger = kirmiziListeParam?.Deger1?.ToUpper() ?? "HAYIR";
+            if(kirmiziListeParamDeger=="EVET")
+            {
+                var kirmiziListeHastasi = await _repositoryManager.Muayene.KirmiziListeHastasınıGetir(plan.HastaTc);
+                if(kirmiziListeHastasi!=null)
+                {
+                    int kirmiziListeYasakliAy = kirmiziListeHastasi.EklenmeTarihi.Month;
+                    int mevcutAy = plan.RandevuTarihi.Month;
+                    if(mevcutAy==kirmiziListeYasakliAy)
+                    {
+                        var ayAdi = DateTime.Today.ToString("MMMM", new CultureInfo("tr-TR"));
+                        throw new BadRequestException($"{plan.HastaTc} TC numaralı hastanın, {ayAdi} ayı içerisinde randevu alınması kapatılmıştır");
+                    }
+                }
+            }
             DayOfWeek randevuGunu = plan.RandevuTarihi.DayOfWeek;
             TimeSpan randevuSaati = plan.RandevuTarihi.TimeOfDay;
             TimeSpan randevuBitis = randevuSaati.Add(TimeSpan.FromMinutes(plan.SureDakika));

@@ -2,6 +2,7 @@
 using Entities.Data_Transfer_Objects.User;
 using Entities.Exeptions.CustomExceptions;
 using Entities.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.FileProviders;
 using Repositories.Contracts;
@@ -15,14 +16,30 @@ namespace Services
     {
         private readonly IRepositoryManager _repositoryManager;
         private readonly IMemoryCache _cache;
-
-        public SistemParametreServiceManager(IRepositoryManager repositoryManager, IMemoryCache cache)
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public SistemParametreServiceManager(IRepositoryManager repositoryManager, IMemoryCache cache, IHttpContextAccessor httpContextAccessor)
         {
             _repositoryManager = repositoryManager;
             _cache = cache;
+            _httpContextAccessor= httpContextAccessor;
         }
 
-
+        // Log sadece context'e eklenir; çağıran metot saveAsyc ile kaydetmelidir.
+        private void logYaz(string aksiyonTipi, int entityid, string entitytipi)
+        {
+            var ipAdress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "İp adresi bulunamadı";
+            var userStringId = _httpContextAccessor.HttpContext?.User?.FindFirst("UserID")?.Value;
+            int? userId = int.TryParse(userStringId, out int parsedId) ? parsedId : null;
+            var LoguYaz = new UserLog()
+            {
+                AksiyonTipi = aksiyonTipi,
+                EntityTipi = entitytipi,
+                UserId= userId,
+                IpAdresi=ipAdress,
+                EntityId=entityid
+            };
+            _repositoryManager.UserLogRepository.LoginLogYaz(LoguYaz);
+        }
         public async Task<SistemParametresi?> GetirAsync(string parametreAdi)
         {
             var cacheKey = $"sysparam_{parametreAdi}";
@@ -178,6 +195,9 @@ namespace Services
             };
             _repositoryManager.SistemParametresi.RandevuIptalNedeniEkle(entity);
             await _repositoryManager.saveAsyc();
+            // Id ancak ilk kayıttan sonra oluşur; log ikinci save ile yazılır.
+            logYaz("IptalNedeniEkleme", entity.Id, "RandevuIptalNedenleri");
+            await _repositoryManager.saveAsyc();
             return entity.Id;
         }
 
@@ -191,10 +211,10 @@ namespace Services
 
             entity.RandevuIptalNedeni = await IptalNedeniDogrula(model, id);
             entity.AciklamaZorunlu = model.AciklamaZorunlu;
+            logYaz("IptalNedeniGuncelleme", id, "RandevuIptalNedenleri");
             await _repositoryManager.saveAsyc();
         }
 
-        // Soft delete: kayıt silinmez, geçmiş randevularda referansı korunsun diye pasife alınır.
         public async Task RandevuIptalNedeniSilAsync(int id)
         {
             var entity = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriniGetirId(id);
@@ -204,7 +224,10 @@ namespace Services
                 throw new BadRequestException("İptal nedeni zaten silinmiş");
 
             entity.Aktif = false;
+            logYaz("IptalNedeniSilme", id, "RandevuIptalNedenleri");
+
             await _repositoryManager.saveAsyc();
+            
         }
 
         private async Task<string> IptalNedeniDogrula(RandevuIptalNedeniKaydetDTO model, int haricId)

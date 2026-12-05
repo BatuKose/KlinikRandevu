@@ -44,7 +44,7 @@ namespace Services
             _MuayeneService = new Lazy<IMuayeneService>(() =>
                 new MuayeneManager(repositoryManager, muayeneLogger, _mailService.Value, cache, _twilioSmsManager.Value, _IcdApiManager.Value, httpContextAccessor));
             _sistemParametreService = new Lazy<ISistemParametreService>(() =>
-                new SistemParametreServiceManager(repositoryManager, cache));
+                new SistemParametreServiceManager(repositoryManager, cache, httpContextAccessor));
             _authenticationService= new Lazy<IAuthService>(() =>
                 new AuthenticationManager(repositoryManager, configuration, httpContextAccessor, cache));
             _userLogService= new Lazy<IUserLogService>(() => new UserLogManager(repositoryManager));

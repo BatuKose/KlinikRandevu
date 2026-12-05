@@ -12,5 +12,6 @@ namespace Repositories.Contracts
     {
         Task<List<UzamanlikBazliRaporDto?>> UzmanlikBazliHastaBasvuru(DateTime baslangic, DateTime bitis);
         Task<List<TeshisRaporDto>> TeshisRaporu(DateTime baslangic, DateTime bitis);
+        Task<List<RandevuyaGelmemeNedeniRaporDto>> RandevuyaGelmeyenlerinRaporu(DateTime baslangic, DateTime bitis);
     }
 }

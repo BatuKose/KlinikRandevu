@@ -1,5 +1,6 @@
 import UzmanlikBazliHastaGelisleri from './raporlar/UzmanlikBazliHastaGelisleri';
 import TeshisRaporu from './raporlar/TeshisRaporu';
+import RandevuyaGelmemeNedenleri from './raporlar/RandevuyaGelmemeNedenleri';
 
 // Raporlama ekranındaki tüm raporlar buradan beslenir. Yeni rapor eklemek için:
 // 1) components/raporlama/raporlar altına bileşenini yaz (kendi filtreleri + grafiği),
@@ -20,6 +21,14 @@ export const RAPORLAR = [
     kategori: 'Hasta & Muayene',
     ikon: 'dosya',
     bilesen: TeshisRaporu,
+  },
+  {
+    id: 'randevuya-gelmeme-nedenleri',
+    baslik: 'Randevuya Gelmeme Nedenleri',
+    aciklama: 'İptal edilen randevuların nedenlere göre dağılımı ve payları',
+    kategori: 'Randevu',
+    ikon: 'takvim',
+    bilesen: RandevuyaGelmemeNedenleri,
   },
 ];
 

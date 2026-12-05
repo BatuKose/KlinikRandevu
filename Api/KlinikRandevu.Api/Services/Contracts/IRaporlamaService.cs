@@ -12,5 +12,6 @@ namespace Services.Contracts
     {
         Task<List<UzamanlikBazliRaporDto?>> UzmanlikBazliHastaBasvuru(DateTime baslangic, DateTime bitis);
         Task<List<TeshisRaporDto>> TeshisRaporu(DateTime baslangic, DateTime bitis);
+        Task<List<RandevuyaGelmemeNedeniRaporDto>> RandevuyaGelmeyenlerRapor(DateTime baslangic, DateTime bitis);
     }
 }

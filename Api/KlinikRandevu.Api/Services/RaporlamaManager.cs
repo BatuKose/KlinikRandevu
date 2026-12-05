@@ -24,6 +24,20 @@ namespace Services
             _logger = logger;
         }
 
+
+
+        private static void TarihAraligiKontrol(DateTime baslangic, DateTime bitis)
+        {
+            if (baslangic < MinTarih || bitis > MaxTarih)
+                throw new BadRequestException("Hatalı tarih seçimi");
+
+            if (baslangic > bitis)
+                throw new BadRequestException("Başlangıç tarihi bitiş tarihinden büyük olamaz");
+
+            if ((bitis - baslangic).TotalDays > 366)
+                throw new BadRequestException("En fazla 1 yıllık rapor alınabilir");
+        }
+
         public async Task<List<UzamanlikBazliRaporDto?>> UzmanlikBazliHastaBasvuru(DateTime baslangic, DateTime bitis)
         {
             TarihAraligiKontrol(baslangic, bitis);
@@ -40,17 +54,10 @@ namespace Services
             return await _repositoryManager.RaporlamaRepository.TeshisRaporu(baslangic, bitis);
         }
 
-       
-        private static void TarihAraligiKontrol(DateTime baslangic, DateTime bitis)
+        public async Task<List<RandevuyaGelmemeNedeniRaporDto>>RandevuyaGelmeyenlerRapor(DateTime baslangic, DateTime bitis)
         {
-            if (baslangic < MinTarih || bitis > MaxTarih)
-                throw new BadRequestException("Hatalı tarih seçimi");
-
-            if (baslangic > bitis)
-                throw new BadRequestException("Başlangıç tarihi bitiş tarihinden büyük olamaz");
-
-            if ((bitis - baslangic).TotalDays > 366)
-                throw new BadRequestException("En fazla 1 yıllık rapor alınabilir");
+            TarihAraligiKontrol(baslangic , bitis);
+            return await _repositoryManager.RaporlamaRepository.RandevuyaGelmeyenlerinRaporu(baslangic,bitis);             
         }
     }
 }

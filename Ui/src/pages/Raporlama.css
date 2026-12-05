@@ -681,3 +681,57 @@
     position: static;
   }
 }
+
+/* ═══ Randevuya gelmeme nedenleri ═══ */
+.gn-pay-cubuk {
+  display: flex;
+  gap: 2px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--renk-yuzey-ikincil);
+}
+
+.gn-pay-dilim {
+  flex-basis: 0;
+  min-width: 4px;
+  transition: opacity 0.15s;
+}
+
+.gn-pay-cubuk:hover .gn-pay-dilim {
+  opacity: 0.55;
+}
+
+.gn-pay-cubuk .gn-pay-dilim:hover {
+  opacity: 1;
+}
+
+.gn-lejant {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gn-lejant li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.gn-lejant-ad {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--renk-metin-ikincil);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gn-lejant strong {
+  font-variant-numeric: tabular-nums;
+}

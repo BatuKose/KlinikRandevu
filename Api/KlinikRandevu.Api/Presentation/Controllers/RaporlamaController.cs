@@ -33,5 +33,11 @@ namespace Presentation.Controllers
             var result = await _ServiceManager.RaporlamaService.TeshisRaporu(baslangic, bitis);
             return Ok(ApiResponse<List<TeshisRaporDto>>.SuccessResponse(result));
         }
+        [HttpGet("randevuyagelmeyenlerraporu")]
+        public async Task<IActionResult> RandevuyaGelemeyenlerinRaporu([FromQuery] DateTime baslangic, [FromQuery] DateTime bitis)
+        {
+            var result= await _ServiceManager.RaporlamaService.RandevuyaGelmeyenlerRapor(baslangic, bitis);
+            return Ok(ApiResponse<List<RandevuyaGelmemeNedeniRaporDto>>.SuccessResponse(result));
+        }
     }
 }

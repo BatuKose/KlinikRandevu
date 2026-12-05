@@ -82,5 +82,34 @@ namespace Repositories.EFCore
                 throw;
             }
         }
+        public async Task<List<RandevuyaGelmemeNedeniRaporDto>>RandevuyaGelmeyenlerinRaporu(DateTime baslangic, DateTime bitis)
+        {
+
+            var sqlParams = new[]
+            {
+                new SqlParameter("@baslangic",SqlDbType.Date) { Value = baslangic },
+                new SqlParameter ("@bitis",SqlDbType.Date) {Value= bitis }
+            };
+
+            try
+            {
+                return await _repositoryContext.Database.SqlQueryRaw<RandevuyaGelmemeNedeniRaporDto>(@"
+                    SELECT 
+                        COUNT(*) AS toplam,
+                        n.RandevuIptalNedeni
+                    FROM Randevular r
+                    LEFT JOIN RandevuIptalNedenleri n ON r.RandevuIptalNedeniId = n.Id
+                    WHERE r.iptal = 1
+                      AND r.RandevuTarihi >= @baslangic
+                      AND r.RandevuTarihi <  DATEADD(DAY, 1, @bitis)
+                    GROUP BY n.RandevuIptalNedeni
+                ",sqlParams).ToListAsync();
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                throw;
+            }
+        }
     }
 }

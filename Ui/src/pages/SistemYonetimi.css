@@ -83,7 +83,7 @@
 
 .cache-btn {
   padding: 8px 16px;
-  background: #fff;
+  background: var(--renk-kart);
   color: var(--renk-uyari);
   border: 1px solid var(--renk-uyari);
   border-radius: var(--radius);
@@ -95,7 +95,7 @@
 }
 
 .cache-btn:hover {
-  background: #fffbeb;
+  background: var(--renk-uyari-zemin);
 }
 
 .cache-bildirim {
@@ -122,7 +122,7 @@
 }
 
 .tablo thead tr {
-  background: #f1f5f9;
+  background: var(--renk-notr-zemin);
 }
 
 .tablo th {
@@ -139,14 +139,14 @@
 .tablo td {
   padding: 10px 12px;
   color: var(--renk-metin);
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--renk-kenar);
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tablo tbody tr:hover {
-  background: #f8fafc;
+  background: var(--renk-yuzey-ikincil);
 }
 
 .tablo tbody tr:last-child td {
@@ -186,21 +186,21 @@
 }
 
 .badge-aktif {
-  background: #dcfce7;
+  background: var(--renk-basari-zemin);
   color: var(--renk-basari);
 }
 
 .badge-pasif {
-  background: #fee2e2;
+  background: var(--renk-tehlike-zemin);
   color: var(--renk-tehlike);
 }
 
 /* ── Düzenle butonu ── */
 .duzenle-btn {
   padding: 4px 12px;
-  background: #eff6ff;
+  background: var(--renk-birincil-acik);
   color: var(--renk-birincil);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--renk-birincil-kenar);
   border-radius: 6px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -226,7 +226,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--renk-ortu);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -241,7 +241,7 @@
   max-width: 560px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--golge-buyuk);
 }
 
 .modal-baslik {
@@ -270,7 +270,7 @@
 }
 
 .kapat-btn:hover {
-  background: #f1f5f9;
+  background: var(--renk-notr-zemin);
   color: var(--renk-metin);
 }
 
@@ -312,7 +312,7 @@
   border-radius: 6px;
   font-size: 0.9rem;
   color: var(--renk-metin);
-  background: #fff;
+  background: var(--renk-kart);
   transition: border-color 0.15s;
   font-family: inherit;
 }
@@ -321,11 +321,11 @@
 .form-alani textarea:focus {
   outline: none;
   border-color: var(--renk-birincil);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--odak-halka);
 }
 
 .form-alani input:disabled {
-  background: #f8fafc;
+  background: var(--renk-yuzey-ikincil);
   color: var(--renk-metin-ikincil);
   cursor: not-allowed;
 }
@@ -336,7 +336,7 @@
 
 .iptal-btn {
   padding: 8px 20px;
-  background: #fff;
+  background: var(--renk-kart);
   color: var(--renk-metin-ikincil);
   border: 1px solid var(--renk-kenar);
   border-radius: var(--radius);
@@ -347,7 +347,7 @@
 }
 
 .iptal-btn:hover {
-  background: #f1f5f9;
+  background: var(--renk-notr-zemin);
 }
 
 .kaydet-btn {
@@ -371,18 +371,7 @@
   cursor: not-allowed;
 }
 
-/* ── Kullanıcı Ekle ── */
-.kullanici-ekle-kart {
-  max-width: 640px;
-}
-
-.kullanici-ekle-kart h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--renk-metin);
-  margin: 0 0 20px 0;
-}
-
+/* ── Kullanıcı formu (Kullanicilar.jsx modalı) ── */
 .kullanici-form {
   display: flex;
   flex-direction: column;
@@ -470,14 +459,14 @@
   border-radius: 6px;
   font-size: 0.9rem;
   color: var(--renk-metin);
-  background: #fff;
+  background: var(--renk-kart);
   font-family: inherit;
 }
 
 .form-alani select:focus {
   outline: none;
   border-color: var(--renk-birincil);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--odak-halka);
 }
 
 .form-onay {

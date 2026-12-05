@@ -58,9 +58,9 @@ namespace Repositories.EFCore
             return userVarmi;
         }
 
-        public bool ayniEpostaVarmi(string eposta)
+        public bool ayniEpostaVarmi(string eposta, int haricUserId = 0)
         {
-            bool epostaVarmi = _repositoryContext.Users.Any(e => e.Email==eposta);
+            bool epostaVarmi = _repositoryContext.Users.Any(e => e.Email==eposta && e.AktifMi==true && e.UserID != haricUserId);
             return epostaVarmi;
         }
         public async Task<GetEmailConfigDTO?> GetEmail()
@@ -135,6 +135,29 @@ namespace Repositories.EFCore
         public void RandevuIptalNedeniEkle(RandevuIptalNedenleri entity)
         {
             _repositoryContext.RandevuIptalNedenleri.Add(entity);
+        }
+        public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0)
+        {
+            var result = _repositoryContext.Users.Any(x => x.CepTelefon.Equals(telefon) && x.AktifMi==true && x.UserID != haricUserId);
+            return result;
+        }
+        public bool SistemdeKimlikNumarasiMevcutMu(string tc, int haricUserId = 0)
+        {
+            var result =  _repositoryContext.Users.Any(x=>x.KimlikNumarasi.Equals(tc) && x.AktifMi==true && x.UserID != haricUserId);
+            return result;
+        }
+        public async Task<List<User>> UserListele()
+        {
+            return await _repositoryContext.Users
+                .AsNoTracking()
+                .OrderByDescending(x => x.AktifMi)
+                .ThenBy(x => x.Name)
+                .ThenBy(x => x.Surname)
+                .ToListAsync();
+        }
+        public async Task<User?> GetUserById(int id)
+        {
+            return await _repositoryContext.Users.SingleOrDefaultAsync(x => x.UserID == id);
         }
     }
 }

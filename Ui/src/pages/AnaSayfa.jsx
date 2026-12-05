@@ -1,6 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './AnaSayfa.css';
+// Fotoğraf: Tasha Kostyuk / Unsplash (Unsplash Lisansı)
+// https://unsplash.com/photos/empty-hospital-corridor-with-benches-and-doors-Pk-KuizxQv8
+import klinikResmi from '../assets/ana-sayfa-klinik.jpg';
 
 const IkonSistem = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -82,14 +86,39 @@ const moduller = [
   },
 ];
 
+const saatBicim = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const tarihBicim = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// Saniyede bir güncellenen saat + tarih (sadece bu bileşen yeniden çizilir).
+function CanliSaat() {
+  const [simdi, setSimdi] = useState(() => new Date());
+
+  useEffect(() => {
+    const zamanlayici = setInterval(() => setSimdi(new Date()), 1000);
+    return () => clearInterval(zamanlayici);
+  }, []);
+
+  return (
+    <div className="canli-saat" aria-live="off">
+      <time className="canli-saat-saat" dateTime={simdi.toISOString()}>
+        {saatBicim.format(simdi)}
+      </time>
+      <span className="canli-saat-tarih">{tarihBicim.format(simdi)}</span>
+    </div>
+  );
+}
+
 export default function AnaSayfa() {
   const { user } = useAuth();
 
   return (
-    <div className="sayfa">
-      <div className="sayfa-baslik">
-        <h1>Hoş geldin{user?.username ? `, ${user.username}` : ''}</h1>
-        <p className="ana-sayfa-alt">Devam etmek için bir modül seç</p>
+    <div className="sayfa ana-sayfa" style={{ '--ana-sayfa-resim': `url(${klinikResmi})` }}>
+      <div className="sayfa-baslik ana-sayfa-baslik">
+        <div>
+          <h1>Hoş geldin{user?.username ? `, ${user.username}` : ''}</h1>
+          <p className="ana-sayfa-alt">Devam etmek için bir modül seç</p>
+        </div>
+        <CanliSaat />
       </div>
 
       <div className="modul-grid">

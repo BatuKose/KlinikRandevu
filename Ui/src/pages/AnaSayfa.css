@@ -1,3 +1,106 @@
+/* Arka plan fotoğrafı iki katman:
+   ::before → fotoğrafın kendisi (koyu temada filtreyle "gece nöbeti" görünümüne çekilir)
+   ::after  → sayfa zemin renginden saydama inen örtü; üst kısım tamamen zemin rengi olduğu
+              için başlık/saat okunaklı kalır, fotoğraf aşağı indikçe belirginleşir.
+   Örtü renkleri --renk-arkaplan'dan türetildiği için iki temada da kendiliğinden uyumludur.
+   Kartlar kendi opak zeminleriyle önde kalır. */
+.ana-sayfa {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  --ana-sayfa-ortu-orta: 82%;
+  --ana-sayfa-ortu-alt: 45%;
+}
+
+.ana-sayfa::before,
+.ana-sayfa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ana-sayfa::before {
+  z-index: -2;
+  background: var(--ana-sayfa-resim) center 70% / cover no-repeat;
+  transition: filter 0.3s ease;
+}
+
+.ana-sayfa::after {
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    var(--renk-arkaplan) 0%,
+    var(--renk-arkaplan) 18%,
+    color-mix(in srgb, var(--renk-arkaplan) var(--ana-sayfa-ortu-orta), transparent) 45%,
+    color-mix(in srgb, var(--renk-arkaplan) var(--ana-sayfa-ortu-alt), transparent) 100%
+  );
+}
+
+/* Koyu tema: beyaz koridor fotoğrafı karartılıp soğuk maviye çekilir (ışıkları kısılmış
+   klinik koridoru); örtü biraz daha yoğun ki fotoğraf ekranı parlatmasın. */
+[data-tema='koyu'] .ana-sayfa {
+  --ana-sayfa-ortu-orta: 85%;
+  --ana-sayfa-ortu-alt: 40%;
+}
+
+[data-tema='koyu'] .ana-sayfa::before {
+  filter: brightness(0.42) saturate(0.75) hue-rotate(-12deg) contrast(1.05);
+}
+
+/* Koyu temada saat rakamları biraz daha açık mavi: koyu zeminde daha okunaklı */
+[data-tema='koyu'] .canli-saat-saat {
+  color: #93c5fd;
+}
+
+.ana-sayfa .modul-kart {
+  position: relative;
+}
+
+.ana-sayfa-baslik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.canli-saat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 10px 18px;
+  background: var(--renk-kart);
+  border: 1px solid var(--renk-kenar);
+  border-radius: 12px;
+}
+
+.canli-saat-saat {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--renk-birincil);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.canli-saat-tarih {
+  font-size: 0.8rem;
+  color: var(--renk-metin-ikincil);
+}
+
+/* Mobilde başlığın altına, sola yaslı */
+@media (max-width: 639px) {
+  .canli-saat {
+    align-items: flex-start;
+    padding: 8px 14px;
+  }
+
+  .canli-saat-saat {
+    font-size: 1.25rem;
+  }
+}
+
 .ana-sayfa-alt {
   margin-top: 4px;
   font-size: 0.9rem;

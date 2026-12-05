@@ -1,7 +1,7 @@
 .hkm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--renk-ortu);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,7 +16,7 @@
   max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--golge-buyuk);
 }
 
 .hkm-baslik {

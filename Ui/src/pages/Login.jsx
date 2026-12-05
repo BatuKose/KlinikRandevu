@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../utils/apiError';
 import './Login.css';
 import Bildirim from '../components/bildirim/Bildirim';
+import TemaButonu from '../components/ui/TemaButonu';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -37,6 +38,7 @@ export default function Login() {
 
   return (
     <div className="login-sayfa">
+      <TemaButonu className="login-tema-btn" />
       <form className="login-kart" onSubmit={submit}>
         <div className="login-logo">
           <div className="login-logo-ikon">

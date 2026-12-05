@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import TemaButonu from './ui/TemaButonu';
 import './Sidebar.css';
 
 const menuItems = [
@@ -169,14 +170,18 @@ export default function Sidebar({ acik, onToggle }) {
               </span>
               <span className="versiyon">v1.0.0</span>
             </div>
+            <TemaButonu className="sidebar-tema-btn" />
             <button className="cikis-btn" onClick={logout} title="Çıkış yap">
               <IkonCikis />
             </button>
           </div>
         ) : (
-          <button className="cikis-btn" onClick={logout} title="Çıkış yap">
-            <IkonCikis />
-          </button>
+          <div className="sidebar-alt-dikey">
+            <TemaButonu className="sidebar-tema-btn" />
+            <button className="cikis-btn" onClick={logout} title="Çıkış yap">
+              <IkonCikis />
+            </button>
+          </div>
         )}
       </div>
     </aside>

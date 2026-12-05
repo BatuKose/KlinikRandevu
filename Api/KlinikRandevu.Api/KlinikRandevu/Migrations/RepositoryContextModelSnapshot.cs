@@ -489,7 +489,7 @@ namespace KlinikRandevu.Migrations
                             Address = "BURSA, Türkiye",
                             BirthDate = new DateTime(2001, 2, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BloodType = 6,
-                            CreatedAt = new DateTime(2026, 12, 5, 17, 29, 13, 644, DateTimeKind.Local).AddTicks(2336),
+                            CreatedAt = new DateTime(2026, 12, 5, 20, 50, 58, 370, DateTimeKind.Local).AddTicks(9239),
                             Gender = 2,
                             IsActive = true,
                             Name = "BATUHAN",
@@ -802,7 +802,7 @@ namespace KlinikRandevu.Migrations
                             Aciklama = "D1: Aktif mi (EVET/HAYIR), D2: Hata mesajı",
                             Aktif = true,
                             Deger1 = "EVET",
-                            OlusturmaTarihi = new DateTime(2026, 12, 5, 17, 29, 13, 646, DateTimeKind.Local).AddTicks(2948),
+                            OlusturmaTarihi = new DateTime(2026, 12, 5, 20, 50, 58, 371, DateTimeKind.Local).AddTicks(7701),
                             ParametreAdi = "KADIN_DOGUM_ERKEK_YASAKLA"
                         },
                         new
@@ -813,7 +813,7 @@ namespace KlinikRandevu.Migrations
                             Deger1 = "EVET",
                             Deger2 = "0",
                             Deger3 = "16",
-                            OlusturmaTarihi = new DateTime(2026, 12, 5, 17, 29, 13, 646, DateTimeKind.Local).AddTicks(2971),
+                            OlusturmaTarihi = new DateTime(2026, 12, 5, 20, 50, 58, 371, DateTimeKind.Local).AddTicks(7707),
                             ParametreAdi = "PEDIATRI_YAS_LIMITI"
                         });
                 });
@@ -980,9 +980,20 @@ namespace KlinikRandevu.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
 
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CepTelefon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("KimlikNumarasi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1011,6 +1022,9 @@ namespace KlinikRandevu.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("personel")
+                        .HasColumnType("bit");
+
                     b.HasKey("UserID");
 
                     b.ToTable("users", (string)null);
@@ -1019,11 +1033,15 @@ namespace KlinikRandevu.Migrations
                         new
                         {
                             UserID = 1,
+                            AktifMi = true,
+                            CepTelefon = "+905111111111",
                             Email = "xxxx@gmail.com",
+                            KimlikNumarasi = "11111111111",
                             Name = "BATUHAN",
                             Password = "12345",
                             Surname = "KÖSE",
-                            UserName = "ADMIN"
+                            UserName = "ADMIN",
+                            personel = true
                         });
                 });
 

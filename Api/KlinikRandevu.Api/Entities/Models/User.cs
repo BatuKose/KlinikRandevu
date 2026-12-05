@@ -16,5 +16,9 @@ namespace Entities.Models
         public string Surname { get; set; }
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiry { get; set; }
+        public string KimlikNumarasi { get; set; }
+        public string CepTelefon { get; set; }
+        public bool personel { get; set; }
+        public bool AktifMi { get; set; }
     }
 }

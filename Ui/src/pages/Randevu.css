@@ -119,8 +119,8 @@
     -45deg,
     var(--renk-yuzey-ikincil),
     var(--renk-yuzey-ikincil) 6px,
-    #f1f4f9 6px,
-    #f1f4f9 12px
+    var(--renk-cizgili) 6px,
+    var(--renk-cizgili) 12px
   );
 }
 

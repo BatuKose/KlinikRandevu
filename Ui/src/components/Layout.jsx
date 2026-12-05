@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import TemaButonu from './ui/TemaButonu';
 import './Layout.css';
 
 export default function Layout() {
@@ -35,6 +36,7 @@ export default function Layout() {
             </svg>
           </button>
           <span className="mobil-site-adi">Klinik Randevu</span>
+          <TemaButonu className="mobil-tema-btn" />
         </div>
 
         <Outlet />

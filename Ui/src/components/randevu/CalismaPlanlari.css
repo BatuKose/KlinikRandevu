@@ -31,7 +31,7 @@
   padding: 7px 10px;
   border-radius: 999px;
   border: 1px solid var(--renk-kenar);
-  background: #fff;
+  background: var(--renk-kart);
   color: var(--renk-metin-ikincil);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -67,8 +67,8 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--renk-birincil);
-  background: #fff;
-  border: 1px solid #bfdbfe;
+  background: var(--renk-kart);
+  border: 1px solid var(--renk-birincil-kenar);
   border-radius: 6px;
   padding: 4px 8px;
   cursor: pointer;
@@ -80,15 +80,15 @@
 
 .cp-durum-aktif {
   color: var(--renk-basari);
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--renk-basari-zemin);
+  border: 1px solid var(--renk-basari-kenar);
 }
 
 .cp-durum-yesil {
   margin-left: 6px;
-  color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  color: var(--renk-basari);
+  background: var(--renk-basari-zemin);
+  border: 1px solid var(--renk-basari-kenar);
 }
 
 .cp-pasif-satir td {

@@ -18,5 +18,9 @@ namespace Entities.Data_Transfer_Objects.User
         public string name { get; set; }
         [Required]
         public string surname { get; set; }
+        [Required]
+        public string kimlikNumarasi { get; set; }
+        [Required]
+        public string CepTelefon { get; set; }
     }
 }

@@ -1,0 +1,41 @@
+.kullanici-modal {
+  max-width: 640px;
+}
+
+.kullanici-arama {
+  width: 100%;
+  max-width: 320px;
+  padding: 8px 12px;
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--radius);
+  background: var(--renk-kart);
+  color: var(--renk-metin);
+  font-size: 0.875rem;
+}
+
+.kullanici-arama:focus {
+  outline: none;
+  border-color: var(--renk-birincil);
+}
+
+.kullanici-secenekler {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.kullanici-not {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.kullanici-eksik {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--renk-uyari);
+}
+
+.kullanici-pasif-satir td {
+  color: var(--renk-metin-ikincil);
+}

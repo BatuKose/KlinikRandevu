@@ -8,6 +8,7 @@ import ServisEkle from '../components/sistemYonetimi/ServisEkle';
 import SmsAyarlari from '../components/sistemYonetimi/SmsAyarlari';
 import EmailAyarlari from '../components/sistemYonetimi/EmailAyarlari';
 import RandevuIptalNedenleri from '../components/sistemYonetimi/RandevuIptalNedenleri';
+import Kullanicilar from '../components/sistemYonetimi/Kullanicilar';
 import './SistemYonetimi.css';
 import Bildirim from '../components/bildirim/Bildirim';
 
@@ -108,80 +109,6 @@ function ParametreModal({ parametre, onKaydet, onKapat }) {
   );
 }
 
-function KullaniciEkle() {
-  const [form, setForm] = useState({
-    username: '',
-    password: '',
-    email: '',
-    name: '',
-    surname: '',
-  });
-  const [yukleniyor, setYukleniyor] = useState(false);
-  const [mesaj, setMesaj] = useState({ tip: '', metin: '' });
-
-  const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setMesaj({ tip: '', metin: '' });
-    setYukleniyor(true);
-    try {
-      await parametreService.kullaniciEkle(form);
-      setMesaj({ tip: 'basari', metin: 'Kullanıcı başarıyla eklendi.' });
-      setForm({ username: '', password: '', email: '', name: '', surname: '' });
-    } catch (err) {
-      setMesaj({
-        tip: 'hata',
-        metin: getApiErrorMessage(err),
-      });
-    } finally {
-      setYukleniyor(false);
-    }
-  };
-
-  return (
-    <div className="kullanici-ekle-kart">
-      <h3>Kullanıcı Ekle</h3>
-      <form onSubmit={handleSubmit} className="kullanici-form">
-        <div className="form-satir">
-          <div className="form-alani">
-            <label>Ad <span className="zorunlu">*</span></label>
-            <input name="name" value={form.name} onChange={handleChange} required placeholder="Ad" />
-          </div>
-          <div className="form-alani">
-            <label>Soyad <span className="zorunlu">*</span></label>
-            <input name="surname" value={form.surname} onChange={handleChange} required placeholder="Soyad" />
-          </div>
-        </div>
-        <div className="form-satir">
-          <div className="form-alani">
-            <label>Kullanıcı Adı <span className="zorunlu">*</span></label>
-            <input name="username" value={form.username} onChange={handleChange} required placeholder="Kullanıcı adı" />
-          </div>
-          <div className="form-alani">
-            <label>E-posta</label>
-            <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="ornek@mail.com" />
-          </div>
-        </div>
-        <div className="form-alani">
-          <label>Şifre <span className="zorunlu">*</span></label>
-          <input name="password" type="password" value={form.password} onChange={handleChange} required placeholder="Şifre (min 4 karakter)" />
-        </div>
-        <Bildirim
-          mesaj={mesaj.metin}
-          tip={mesaj.tip === 'basari' ? 'basari' : 'hata'}
-          onKapat={() => setMesaj({ tip: '', metin: '' })}
-        />
-        <button type="submit" className="kaydet-btn" disabled={yukleniyor}>
-          {yukleniyor ? 'Ekleniyor...' : 'Kullanıcı Ekle'}
-        </button>
-      </form>
-    </div>
-  );
-}
-
 export default function SistemYonetimi() {
   const [aktifTab, setAktifTab] = useState('parametreler');
   const [parametreler, setParametreler] = useState([]);
@@ -272,7 +199,7 @@ export default function SistemYonetimi() {
           className={`tab-btn ${aktifTab === 'kullanici' ? 'aktif' : ''}`}
           onClick={() => setAktifTab('kullanici')}
         >
-          Kullanıcı Ekle
+          Kullanıcılar
         </button>
         <button
           className={`tab-btn ${aktifTab === 'doktor' ? 'aktif' : ''}`}
@@ -394,7 +321,7 @@ export default function SistemYonetimi() {
 
       {aktifTab === 'kullanici' && (
         <div className="icerik">
-          <KullaniciEkle />
+          <Kullanicilar />
         </div>
       )}
 

@@ -25,7 +25,7 @@
   align-items: center;
   gap: 10px;
   padding: 16px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--sidebar-kenar);
   min-height: 64px;
   overflow: hidden;
 }
@@ -133,7 +133,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #475569;
+  color: var(--sidebar-metin-soluk);
   padding: 0 8px 6px;
   white-space: nowrap;
 }
@@ -200,15 +200,23 @@
 /* ── Alt ── */
 .sidebar-alt {
   padding: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--sidebar-kenar);
   display: flex;
   justify-content: center;
+}
+
+/* Daraltılmış sidebar: tema ve çıkış butonları alt alta */
+.sidebar-alt-dikey {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .versiyon,
 .versiyon-kisa {
   font-size: 0.72rem;
-  color: #475569;
+  color: var(--sidebar-metin-soluk);
 }
 
 .sidebar-kullanici {

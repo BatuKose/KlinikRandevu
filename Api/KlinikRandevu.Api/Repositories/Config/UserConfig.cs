@@ -51,7 +51,11 @@ namespace Repositories.Config
                     Email="xxxx@gmail.com",
                     Name="BATUHAN",
                     Surname="KÖSE",
-                    Password="12345"
+                    Password="12345",
+                    AktifMi=true,
+                    personel=true,
+                    CepTelefon="+905111111111",
+                    KimlikNumarasi="11111111111"
                 });
         }
     }

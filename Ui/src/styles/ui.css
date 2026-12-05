@@ -308,6 +308,13 @@ textarea.ui-input {
   background: var(--avatar-zemin, #dbeafe);
 }
 
+/* Koyu temada pastel zeminler göz alır: aynı tonun koyu zemin + açık metin karşılığı türetilir
+   (hasta her ekranda yine aynı renkte kalır). */
+[data-tema='koyu'] .ui-avatar {
+  color: color-mix(in srgb, var(--avatar-metin, #1d4ed8) 45%, #ffffff);
+  background: color-mix(in srgb, var(--avatar-metin, #1d4ed8) 28%, var(--renk-kart));
+}
+
 .ui-avatar-buyuk {
   width: 64px;
   height: 64px;
@@ -598,7 +605,7 @@ textarea.ui-input {
   display: block;
   height: 12px;
   border-radius: 6px;
-  background: linear-gradient(90deg, #eef1f6 0%, #f7f9fc 50%, #eef1f6 100%);
+  background: linear-gradient(90deg, var(--renk-iskelet-1) 0%, var(--renk-iskelet-2) 50%, var(--renk-iskelet-1) 100%);
   background-size: 200% 100%;
   animation: ui-iskelet 1.3s ease-in-out infinite;
 }
@@ -893,7 +900,7 @@ textarea.ui-input {
 
 /* Modal kabuğu */
 .hkm-overlay {
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--renk-ortu);
   backdrop-filter: blur(3px);
   animation: ui-solma 0.15s ease-out;
 }

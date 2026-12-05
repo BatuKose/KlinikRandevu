@@ -19,8 +19,8 @@
   font-weight: 600;
   padding: 7px 0;
   border-radius: 6px;
-  border: 1px solid #bbf7d0;
-  background: #f0fdf4;
+  border: 1px solid var(--renk-basari-kenar);
+  background: var(--renk-basari-zemin);
   color: var(--renk-basari);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
@@ -32,8 +32,8 @@
 }
 
 .slot-btn.slot-dolu {
-  border-color: #fecaca;
-  background: #fef2f2;
+  border-color: var(--renk-tehlike-kenar);
+  background: var(--renk-tehlike-zemin);
   color: var(--renk-tehlike);
 }
 
@@ -64,8 +64,8 @@
 
 .slot-bilgi-uyari {
   color: var(--renk-uyari);
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  background: var(--renk-uyari-zemin);
+  border: 1px solid var(--renk-uyari-kenar);
   border-radius: 6px;
   padding: 8px 10px;
 }

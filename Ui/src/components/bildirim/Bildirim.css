@@ -13,7 +13,7 @@
 
 .bildirim-kutu {
   --bildirim-renk: var(--renk-tehlike);
-  --bildirim-zemin: #fef2f2;
+  --bildirim-zemin: var(--renk-tehlike-zemin);
 
   position: relative;
   display: flex;
@@ -24,7 +24,7 @@
   border: 1px solid var(--renk-kenar);
   border-left: 4px solid var(--bildirim-renk);
   border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), 0 3px 8px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--golge-buyuk);
   overflow: hidden;
   pointer-events: auto;
   animation: bildirim-giris 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) both;
@@ -37,12 +37,12 @@
 
 .bildirim-kutu-basari {
   --bildirim-renk: var(--renk-basari);
-  --bildirim-zemin: #f0fdf4;
+  --bildirim-zemin: var(--renk-basari-zemin);
 }
 
 .bildirim-kutu-uyari {
   --bildirim-renk: var(--renk-uyari);
-  --bildirim-zemin: #fffbeb;
+  --bildirim-zemin: var(--renk-uyari-zemin);
 }
 
 .bildirim-kutu-cikis {

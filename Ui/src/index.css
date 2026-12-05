@@ -47,6 +47,159 @@
   --sidebar-aktif: #2563eb;
   --sidebar-metin: #94a3b8;
   --sidebar-metin-aktif: #ffffff;
+  --sidebar-metin-soluk: #475569;
+  --sidebar-kenar: rgba(255, 255, 255, 0.06);
+
+  /* ── Yardımcılar (sabit renk yerine bunları kullan) ── */
+  --renk-iskelet-1: #eef1f6;
+  --renk-iskelet-2: #f7f9fc;
+  --renk-ortu: rgba(15, 23, 42, 0.5);
+  --renk-cizgili: #f1f4f9;
+  --renk-vurgu-gradyan-son: #60a5fa;
+
+  color-scheme: light;
+}
+
+/* ═══ Koyu tema ═══
+   Lacivert-gri (slate) tabanlı; zemin saf siyah değil, göz yormaması için düşük kontrastlı
+   katmanlar: arkaplan < kart < ikincil yüzey. Durum renkleri koyu zeminde okunacak şekilde
+   açıldı, zeminleri ise ton olarak koyulaştırıldı. */
+:root[data-tema='koyu'] {
+  --renk-birincil: #3b82f6;
+  --renk-birincil-koyu: #2563eb;
+  --renk-birincil-acik: #111d36;
+  --renk-birincil-kenar: #1e3a8a;
+
+  --renk-arkaplan: #0b1120;
+  --renk-kart: #121a2b;
+  --renk-yuzey-ikincil: #172036;
+  --renk-kenar: #243049;
+  --renk-kenar-koyu: #334155;
+  --renk-metin: #e2e8f0;
+  --renk-metin-ikincil: #94a3b8;
+  --renk-metin-soluk: #64748b;
+
+  --renk-basari: #4ade80;
+  --renk-basari-zemin: #0f2a1e;
+  --renk-basari-kenar: #166534;
+  --renk-uyari: #fbbf24;
+  --renk-uyari-zemin: #2b210c;
+  --renk-uyari-kenar: #854d0e;
+  --renk-tehlike: #f87171;
+  --renk-tehlike-zemin: #2d1517;
+  --renk-tehlike-kenar: #7f1d1d;
+  --renk-notr: #cbd5e1;
+  --renk-notr-zemin: #1c2638;
+  --renk-notr-kenar: #334155;
+
+  --golge-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --golge: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --golge-orta: 0 4px 14px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --golge-buyuk: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --odak-halka: 0 0 0 3px rgba(59, 130, 246, 0.35);
+
+  --sidebar-bg: #080d18;
+  --sidebar-hover: #141d30;
+  --sidebar-aktif: #2563eb;
+  --sidebar-metin: #94a3b8;
+  --sidebar-metin-aktif: #ffffff;
+  --sidebar-metin-soluk: #475569;
+  --sidebar-kenar: rgba(255, 255, 255, 0.07);
+
+  --renk-iskelet-1: #1a2336;
+  --renk-iskelet-2: #232e45;
+  --renk-ortu: rgba(2, 6, 15, 0.7);
+  --renk-cizgili: #1a2336;
+  --renk-vurgu-gradyan-son: #818cf8;
+
+  color-scheme: dark;
+}
+
+/* Koyu temada --renk-birincil (#3b82f6) metin/ikon için ayarlı; üzerine beyaz yazı yazılan
+   dolu butonlarda kontrast yetmez (3.7). Bu yüzden dolu zeminler bir ton koyu maviye çekilir
+   (beyaz yazı kontrastı 5.2). */
+[data-tema='koyu'] :is(
+  .ui-btn-birincil, .hk-btn-birincil, .rd-btn-birincil, .mk-btn-birincil, .hkm-btn-birincil,
+  .kaydet-btn, .ekle-btn, .tab-btn.aktif, .login-buton, .log-btn-birincil,
+  .slot-btn.slot-secili, .rd-gun-bugun .rd-gun-no, .ui-tarih-kutu-ay, .rp-katalog-oge-aktif .rp-katalog-ikon
+) {
+  background: var(--renk-birincil-koyu);
+}
+
+[data-tema='koyu'] :is(
+  .ui-btn-birincil, .hk-btn-birincil, .rd-btn-birincil, .mk-btn-birincil, .hkm-btn-birincil,
+  .kaydet-btn, .ekle-btn, .login-buton, .log-btn-birincil
+):hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+/* Tema geçişinde ani parlama yerine yumuşak geçiş */
+body,
+.layout-icerik,
+.sidebar,
+.ui-kart,
+.modul-kart {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Tema butonu (sidebar / mobil üst bar / giriş ekranı) ── */
+.tema-btn {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tema-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sidebar-tema-btn {
+  background: var(--sidebar-kenar);
+  color: var(--sidebar-metin);
+}
+
+.sidebar-tema-btn:hover {
+  background: var(--sidebar-hover);
+  color: #fbbf24;
+}
+
+.mobil-tema-btn,
+.login-tema-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--renk-kart);
+  border: 1px solid var(--renk-kenar);
+  color: var(--renk-metin-ikincil);
+}
+
+.mobil-tema-btn:hover,
+.login-tema-btn:hover {
+  color: var(--renk-birincil);
+  border-color: var(--renk-birincil-kenar);
+}
+
+.mobil-tema-btn svg,
+.login-tema-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mobil-tema-btn {
+  margin-left: auto;
+}
+
+.login-tema-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
 }
 
 *, *::before, *::after {

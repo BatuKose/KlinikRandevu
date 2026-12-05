@@ -163,7 +163,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--renk-birincil), #60a5fa);
+  background: linear-gradient(90deg, var(--renk-birincil), var(--renk-vurgu-gradyan-son));
 }
 
 .hk-banner-bilgi {
@@ -221,8 +221,8 @@
   padding: 1px 7px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #b91c1c;
-  background: #fee2e2;
+  color: var(--renk-tehlike);
+  background: var(--renk-tehlike-zemin);
   border-radius: 5px;
 }
 

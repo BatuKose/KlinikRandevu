@@ -128,6 +128,10 @@ namespace Services
 
             if (blokAktif) _memoryCache.Remove(blokCache);
 
+            // Şifre doğrulandıktan sonra kontrol edilir; yanlış şifrede hesabın durumu sızdırılmaz.
+            if (!user!.AktifMi)
+                throw new BadRequestException("Kullanıcı hesabınız pasif durumdadır. Sistem yöneticinizle iletişime geçiniz");
+
             var loginLogParametre = await _repositoryManager.SistemParametresi.GetirAsync("LOGIN_LOG_TUTULSUN");
             if(loginLogParametre is null)
             {
@@ -172,6 +176,7 @@ namespace Services
             var user = await _repositoryManager.Authentication.GetUserByRefreshTokenAsync(refreshToken);
             if (user is null) throw new BadRequestException("Geçersiz refresh token");
             if (user.RefreshTokenExpiry < DateTime.UtcNow) throw new BadRequestException("Refresh token süresi dolmuş, lütfen tekrar giriş yapın");
+            if (!user.AktifMi) throw new BadRequestException("Kullanıcı hesabınız pasif durumdadır. Sistem yöneticinizle iletişime geçiniz");
 
             return await GenerateTokenResponseAsync(user);
         }

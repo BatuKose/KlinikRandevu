@@ -9,6 +9,7 @@ import { Avatar, BosDurum, IskeletListe, IstatistikKart } from '../components/ui
 import HastaRandevuAl from '../components/hastaPanel/HastaRandevuAl';
 import HastaRandevularim from '../components/hastaPanel/HastaRandevularim';
 import HastaMuayeneler from '../components/hastaPanel/HastaMuayeneler';
+import KlinikKaydiFormu from '../components/hastaPanel/KlinikKaydiFormu';
 import { paraFormat, saatFormat, tarihFormat, yaklasanMi } from '../components/hastaPanel/hastaPanelYardimci';
 import './HastaPanel.css';
 
@@ -72,6 +73,14 @@ export default function HastaPanel() {
     verileriYukle(profil?.klinikKaydiVar);
   };
 
+  const klinikKaydiAcildi = async (yeniProfil) => {
+    const guncelProfil = yeniProfil ?? { ...profil, klinikKaydiVar: true };
+    setProfil(guncelProfil);
+    setSekme('randevuAl');
+    setMesaj({ tip: 'basari', metin: 'Hasta kaydınız oluşturuldu. Şimdi randevu alabilirsiniz.' });
+    await verileriYukle(guncelProfil.klinikKaydiVar);
+  };
+
   const ozet = useMemo(() => {
     const yaklasan = randevular.filter(yaklasanMi).sort((a, b) => new Date(a.randevuTarihi) - new Date(b.randevuTarihi));
     return {
@@ -122,13 +131,7 @@ export default function HastaPanel() {
             </section>
 
             {!profil.klinikKaydiVar ? (
-              <div className="ui-kart">
-                <BosDurum
-                  ikon="kimlik"
-                  baslik="Klinik hasta kaydınız bulunamadı"
-                  aciklama="Randevu alabilmek ve muayene bilgilerinizi görebilmek için T.C. kimlik numaranızla kliniğimizde hasta kaydınızın açılmış olması gerekir. Lütfen kliniğe başvurunuz."
-                />
-              </div>
+              <KlinikKaydiFormu profil={profil} onKaydedildi={klinikKaydiAcildi} />
             ) : (
               <>
                 <div className="ui-istatistik-grid hp-ozet-grid">

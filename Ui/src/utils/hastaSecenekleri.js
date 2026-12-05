@@ -14,6 +14,7 @@ export const KAN_GRUBU_SECENEKLERI = [
   { deger: 5, etiket: 'AB Rh-' },
   { deger: 6, etiket: '0 Rh+' },
   { deger: 7, etiket: '0 Rh-' },
+  { deger: 8, etiket: 'Bilinmiyor' },
 ];
 
 export function cinsiyetEtiket(deger) {

@@ -1,6 +1,7 @@
 using Entities.Data_Transfer_Objects.HastaPanel;
 using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Data_Transfer_Objects.Parametre;
+using Entities.Data_Transfer_Objects.Patient;
 using Entities.Enums;
 using Entities.Exeptions.CustomExceptions;
 using Entities.Models;
@@ -15,17 +16,20 @@ namespace Services
         private readonly IRepositoryManager _repositoryManager;
         private readonly IMuayeneService _muayeneService;
         private readonly ISistemParametreService _sistemParametreService;
+        private readonly IPatientService _patientService;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public HastaPanelManager(
             IRepositoryManager repositoryManager,
             IMuayeneService muayeneService,
             ISistemParametreService sistemParametreService,
+            IPatientService patientService,
             IHttpContextAccessor httpContextAccessor)
         {
             _repositoryManager = repositoryManager;
             _muayeneService = muayeneService;
             _sistemParametreService = sistemParametreService;
+            _patientService = patientService;
             _httpContextAccessor = httpContextAccessor;
         }
 
@@ -42,6 +46,46 @@ namespace Services
                 KlinikKaydiVar = hasta is not null,
                 Protokol = hasta?.Protocol
             };
+        }
+
+        public async Task<HastaPanelProfilDTO> KlinikKaydiOlusturAsync(HastaPanelKlinikKaydiDTO model)
+        {
+            if (model is null) throw new BadRequestException("Hasta bilgileri boş olamaz");
+            var (kullanici, hasta) = await OturumGetir();
+            if (hasta is not null) throw new BadRequestException("Klinik hasta kaydınız zaten mevcut");
+
+            var adres = model.Address?.Trim();
+            if (string.IsNullOrWhiteSpace(adres)) throw new BadRequestException("Adres zorunludur");
+            if (model.BirthDate is null) throw new BadRequestException("Doğum tarihi zorunludur");
+            if (model.Gender is null || model.Gender == GenderEnum.none || !Enum.IsDefined(model.Gender.Value))
+                throw new BadRequestException("Cinsiyet seçiniz");
+            if (model.BloodType is null || !Enum.IsDefined(model.BloodType.Value))
+                throw new BadRequestException("Kan grubu seçiniz");
+            if (!long.TryParse(kullanici.KimlikNumarasi, out var tc))
+                throw new BadRequestException("Hesabınızdaki T.C. kimlik numarası geçersiz, lütfen kliniğe başvurunuz");
+
+            if (await _repositoryManager.Patient.TcExists(tc))
+                throw new BadRequestException("T.C. kimlik numaranızla pasif durumda bir hasta kaydı bulunuyor. Kaydınızın aktifleştirilmesi için lütfen kliniğe başvurunuz");
+
+            await _patientService.CreatePatientAsync(new CreatePatientDto
+            {
+                Name = kullanici.Name,
+                Surname = kullanici.Surname,
+                Address = adres,
+                Phone = HastaKayitTelefonu(kullanici.CepTelefon),
+                BirthDate = model.BirthDate.Value.Date,
+                gender = model.Gender.Value,
+                BloodType = model.BloodType.Value,
+                TcKimlik = tc,
+                Email = kullanici.Email
+            });
+            return await ProfilGetirAsync();
+        }
+
+        private static string HastaKayitTelefonu(string? cepTelefon)
+        {
+            var tel = cepTelefon?.Trim() ?? "";
+            return tel.StartsWith("+90") ? tel.Substring(3) : tel;
         }
 
         public async Task<List<HastaPanelRandevuSecenekDTO>> RandevuSecenekleriGetirAsync()
@@ -239,7 +283,7 @@ namespace Services
         {
             var (_, hasta) = await OturumGetir();
             return hasta ?? throw new BadRequestException(
-                "Klinik hasta kaydınız bulunamadı. Randevu ve muayene işlemleri için lütfen kliniğe başvurunuz.");
+                "Klinik hasta kaydınız bulunamadı. Randevu alabilmek için önce hasta bilgilerinizi tamamlayınız.");
         }
 
         private async Task<(User kullanici, Patient? hasta)> OturumGetir()

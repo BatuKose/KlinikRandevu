@@ -27,6 +27,13 @@ namespace Presentation.Controllers
             return Ok(ApiResponse<HastaPanelProfilDTO>.SuccessResponse(result));
         }
 
+        [HttpPost("klinik-kaydi")]
+        public async Task<IActionResult> KlinikKaydiOlustur([FromBody] HastaPanelKlinikKaydiDTO model)
+        {
+            var result = await _ServiceManager.HastaPanelService.KlinikKaydiOlusturAsync(model);
+            return Ok(ApiResponse<HastaPanelProfilDTO>.SuccessResponse(result, "Hasta kaydınız oluşturuldu"));
+        }
+
         [HttpGet("randevu-secenekleri")]
         public async Task<IActionResult> RandevuSecenekleriGetir()
         {

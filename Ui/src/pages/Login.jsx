@@ -6,6 +6,7 @@ import { rolAnaSayfasi } from '../utils/jwt';
 import './Login.css';
 import Bildirim from '../components/bildirim/Bildirim';
 import TemaButonu from '../components/ui/TemaButonu';
+import HastaKayitFormu from '../components/auth/HastaKayitFormu';
 
 const GIRIS_TIPLERI = [
   { deger: 'personel', etiket: 'Personel Girişi' },
@@ -18,6 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [hata, setHata] = useState('');
   const [yukleniyor, setYukleniyor] = useState(false);
+  const [kayitModu, setKayitModu] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +30,7 @@ export default function Login() {
   const girisTipiDegistir = (tip) => {
     if (tip === girisTipi || yukleniyor) return;
     setGirisTipi(tip);
+    setKayitModu(false);
     setKimlik('');
     setPassword('');
     setHata('');
@@ -36,6 +39,18 @@ export default function Login() {
   const kimlikDegisti = (e) => {
     const deger = e.target.value;
     setKimlik(hastaGirisi ? deger.replace(/\D/g, '').slice(0, 11) : deger);
+  };
+
+  const oturumSonrasiYonlendir = (kullanici) => {
+    const anaSayfa = rolAnaSayfasi(kullanici?.rol);
+    const hedefUygun = anaSayfa === '/hasta' ? hedefYol.startsWith('/hasta') : !hedefYol.startsWith('/hasta');
+    navigate(hedefUygun ? hedefYol : anaSayfa, { replace: true });
+  };
+
+  const kayitModunaGec = (acik) => {
+    setKayitModu(acik);
+    setHata('');
+    setPassword('');
   };
 
   const submit = async (e) => {
@@ -54,9 +69,7 @@ export default function Login() {
     setYukleniyor(true);
     try {
       const kullanici = await login(girilenKimlik, password, hastaGirisi);
-      const anaSayfa = rolAnaSayfasi(kullanici?.rol);
-      const hedefUygun = anaSayfa === '/hasta' ? hedefYol.startsWith('/hasta') : !hedefYol.startsWith('/hasta');
-      navigate(hedefUygun ? hedefYol : anaSayfa, { replace: true });
+      oturumSonrasiYonlendir(kullanici);
     } catch (err) {
       setHata(getApiErrorMessage(err, 'Giriş başarısız'));
     } finally {
@@ -67,7 +80,7 @@ export default function Login() {
   return (
     <div className="login-sayfa">
       <TemaButonu className="login-tema-btn" />
-      <form className="login-kart" onSubmit={submit}>
+      <div className={`login-kart${kayitModu ? ' login-kart-genis' : ''}`}>
         <div className="login-logo">
           <div className="login-logo-ikon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -76,7 +89,7 @@ export default function Login() {
           </div>
           <div>
             <div className="login-baslik">Klinik Randevu</div>
-            <div className="login-alt">{hastaGirisi ? 'Hasta Paneli' : 'Yönetim Paneli'}</div>
+            <div className="login-alt">{kayitModu ? 'Yeni Hasta Hesabı' : hastaGirisi ? 'Hasta Paneli' : 'Yönetim Paneli'}</div>
           </div>
         </div>
 
@@ -96,40 +109,55 @@ export default function Login() {
           ))}
         </div>
 
-        <label className="login-alan">
-          <span>{hastaGirisi ? 'T.C. Kimlik No' : 'Kullanıcı Adı'}</span>
-          <input
-            key={girisTipi}
-            type="text"
-            className={hastaGirisi ? 'ui-sayi' : undefined}
-            value={kimlik}
-            onChange={kimlikDegisti}
-            inputMode={hastaGirisi ? 'numeric' : undefined}
-            maxLength={hastaGirisi ? 11 : undefined}
-            placeholder={hastaGirisi ? '11 haneli T.C. kimlik no' : undefined}
-            autoFocus
-            autoComplete="username"
-            disabled={yukleniyor}
-          />
-        </label>
-
-        <label className="login-alan">
-          <span>Şifre</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            disabled={yukleniyor}
-          />
-        </label>
-
-        <Bildirim mesaj={hata} onKapat={() => setHata('')} />
-
-        <button type="submit" className="login-buton" disabled={yukleniyor}>
-          {yukleniyor ? 'Giriş yapılıyor...' : 'Giriş Yap'}
-        </button>
-      </form>
+        {kayitModu ? (
+          <HastaKayitFormu onKayitTamam={oturumSonrasiYonlendir} onGiriseDon={() => kayitModunaGec(false)} />
+        ) : (
+          <form className="login-form" onSubmit={submit}>
+            <label className="login-alan">
+              <span>{hastaGirisi ? 'T.C. Kimlik No' : 'Kullanıcı Adı'}</span>
+              <input
+                key={girisTipi}
+                type="text"
+                className={hastaGirisi ? 'ui-sayi' : undefined}
+                value={kimlik}
+                onChange={kimlikDegisti}
+                inputMode={hastaGirisi ? 'numeric' : undefined}
+                maxLength={hastaGirisi ? 11 : undefined}
+                placeholder={hastaGirisi ? '11 haneli T.C. kimlik no' : undefined}
+                autoFocus
+                autoComplete="username"
+                disabled={yukleniyor}
+              />
+            </label>
+    
+            <label className="login-alan">
+              <span>Şifre</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                disabled={yukleniyor}
+              />
+            </label>
+    
+            <Bildirim mesaj={hata} onKapat={() => setHata('')} />
+    
+            <button type="submit" className="login-buton" disabled={yukleniyor}>
+              {yukleniyor ? 'Giriş yapılıyor...' : 'Giriş Yap'}
+            </button>
+    
+            {hastaGirisi && (
+              <p className="login-alt-link">
+                Hesabınız yok mu?{' '}
+                <button type="button" className="login-link-btn" onClick={() => kayitModunaGec(true)} disabled={yukleniyor}>
+                  Kayıt olun
+                </button>
+              </p>
+            )}
+          </form>
+        )}
+      </div>
     </div>
   );
 }

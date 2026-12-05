@@ -7,6 +7,7 @@ namespace Services.Contracts
     public interface IHastaPanelService
     {
         Task<HastaPanelProfilDTO> ProfilGetirAsync();
+        Task<HastaPanelProfilDTO> KlinikKaydiOlusturAsync(HastaPanelKlinikKaydiDTO model);
         Task<List<HastaPanelRandevuSecenekDTO>> RandevuSecenekleriGetirAsync();
         Task<List<RandevuSlotDTO>> MusaitSlotlariGetirAsync(int doktorNo, int polNo, DateTime tarih);
         Task<List<HastaPanelRandevuDTO>> RandevularimGetirAsync();

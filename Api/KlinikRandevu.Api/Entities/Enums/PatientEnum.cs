@@ -22,6 +22,7 @@ namespace Entities.Enums
             ABPositive = 4,  
             ABNegative = 5,  
             OPositive = 6,   
-            ONegative = 7
+            ONegative = 7,
+            Bilinmiyor = 8
         }
 }

@@ -14,5 +14,7 @@ namespace Services.Contracts
         Task<TokenResponseDTO> Login(LoginDTO loginDTO);
         Task<TokenResponseDTO> RefreshTokenAsync(string refreshToken);
         Task<TokenResponseDTO> HastaLogin(HastaLoginDTO loginDTO);
+        Task<HastaKayitDogrulamaDTO> HastaKayitDogrulamaKoduGonderAsync(HastaKayitDTO kayit);
+        Task<TokenResponseDTO> HastaKayitOlAsync(HastaKayitDTO kayit);
     }
 }

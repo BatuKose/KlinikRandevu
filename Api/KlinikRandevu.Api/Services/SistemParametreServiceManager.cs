@@ -392,7 +392,7 @@ namespace Services
 
         // 05xx / 5xx / 905xx / +905xx girişlerini +905xxxxxxxxx formatına çevirir.
         // +90 dışındaki uluslararası numaralar (+ ile başlayan) olduğu gibi saklanır.
-        private static string CepTelefonStandartla(string? cepTelefon)
+        internal static string CepTelefonStandartla(string? cepTelefon)
         {
             var ham = cepTelefon?.Trim() ?? "";
             var rakam = new string(ham.Where(char.IsDigit).ToArray());

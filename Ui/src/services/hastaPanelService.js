@@ -4,6 +4,7 @@ const TABAN = '/api/HastaPanel';
 
 export const hastaPanelService = {
   profilGetir: () => api.get(`${TABAN}/profil`),
+  klinikKaydiOlustur: (dto) => api.post(`${TABAN}/klinik-kaydi`, dto),
   randevuSecenekleriGetir: () => api.get(`${TABAN}/randevu-secenekleri`),
   musaitSlotlariGetir: (doktorNo, polNo, tarih) =>
     api.get(`${TABAN}/musait-slotlar`, { params: { doktorNo, polNo, tarih } }),

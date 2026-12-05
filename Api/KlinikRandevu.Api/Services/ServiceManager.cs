@@ -47,7 +47,7 @@ namespace Services
             _sistemParametreService = new Lazy<ISistemParametreService>(() =>
                 new SistemParametreServiceManager(repositoryManager, cache, httpContextAccessor));
             _authenticationService= new Lazy<IAuthService>(() =>
-                new AuthenticationManager(repositoryManager, configuration, httpContextAccessor, cache));
+                new AuthenticationManager(repositoryManager, configuration, httpContextAccessor, cache, _sistemParametreService.Value, _twilioSmsManager.Value));
             _userLogService= new Lazy<IUserLogService>(() => new UserLogManager(repositoryManager));
             _userYetkiService= new Lazy<IUserYetkiService>(() => new UserYetkiManager(repositoryManager, cache));
             _nagerDateService = new Lazy<INagerDateService>(() => new NagerDateManager(repositoryManager, httpClientFactory));
@@ -57,7 +57,7 @@ namespace Services
                 new JobManger(repositoryManager, _mailService.Value, _twilioSmsManager.Value, jobLogger, httpClientFactory));
             _raporlamaService= new Lazy<IRaporlamaService>(()=>new RaporlamaManager(repositoryManager, cache, RaporlamaLogger));
             _hastaPanelService = new Lazy<IHastaPanelService>(() =>
-                new HastaPanelManager(repositoryManager, _MuayeneService.Value, _sistemParametreService.Value, httpContextAccessor));
+                new HastaPanelManager(repositoryManager, _MuayeneService.Value, _sistemParametreService.Value, _patientService.Value, httpContextAccessor));
         }
         public IPatientService PatientService => _patientService.Value;
         public IMuayeneService MuayeneService => _MuayeneService.Value;

@@ -1,4 +1,5 @@
 ﻿using Entities.Data_Transfer_Objects.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Contracts;
 using Services.Contracts;
@@ -20,6 +21,22 @@ namespace Presentation.Controllers
         public AuthenticationController(IServiceManager ıserviceManager)
         {
             _ServiceManager=ıserviceManager;
+        }
+        [AllowAnonymous]
+        [HttpPost("hastakayit/dogrulama-kodu")]
+        public async Task<IActionResult> HastaKayitDogrulamaKoduGonder([FromBody] HastaKayitDTO kayit)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var result = await _ServiceManager.AuthenticationService.HastaKayitDogrulamaKoduGonderAsync(kayit);
+            return Ok(result);
+        }
+        [AllowAnonymous]
+        [HttpPost("hastakayit")]
+        public async Task<IActionResult> HastaKayitOl([FromBody] HastaKayitDTO kayit)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var result = await _ServiceManager.AuthenticationService.HastaKayitOlAsync(kayit);
+            return Ok(result);
         }
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDTO login)

@@ -12,8 +12,8 @@ using System.Threading.Tasks;
 namespace Presentation.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("Authentication")]
-    // [EnableRateLimiting("RateLimit")]
     public class AuthenticationController:ControllerBase
     {
         private readonly IServiceManager _ServiceManager;
@@ -22,7 +22,6 @@ namespace Presentation.Controllers
         {
             _ServiceManager=ıserviceManager;
         }
-        [AllowAnonymous]
         [HttpPost("hastakayit/dogrulama-kodu")]
         public async Task<IActionResult> HastaKayitDogrulamaKoduGonder([FromBody] HastaKayitDTO kayit)
         {
@@ -30,7 +29,6 @@ namespace Presentation.Controllers
             var result = await _ServiceManager.AuthenticationService.HastaKayitDogrulamaKoduGonderAsync(kayit);
             return Ok(result);
         }
-        [AllowAnonymous]
         [HttpPost("hastakayit")]
         public async Task<IActionResult> HastaKayitOl([FromBody] HastaKayitDTO kayit)
         {

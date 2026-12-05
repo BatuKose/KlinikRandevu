@@ -10,7 +10,9 @@ const AuthContext = createContext(null);
 function userFromAccessToken(accessToken) {
   const decoded = decodeToken(accessToken);
   if (!decoded || isTokenExpired(decoded)) return null;
-  return { username: getUsernameFromToken(decoded), rol: getRoleFromToken(decoded) || ROLLER.personel };
+  const rol = getRoleFromToken(decoded);
+  if (!Object.values(ROLLER).includes(rol)) return null;
+  return { username: getUsernameFromToken(decoded), rol };
 }
 
 export function AuthProvider({ children }) {

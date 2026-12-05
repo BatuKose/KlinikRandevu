@@ -1,4 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.Raporlama;
+using Entities.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Presentation.Wrappers;
 using Services.Contracts;
@@ -11,6 +13,7 @@ using System.Threading.Tasks;
 namespace Presentation.Controllers
 {
     [ApiController]
+    [Authorize(Roles = Roller.Personel)]
     [Route("api/Raporlama")]
     // [EnableRateLimiting("RateLimit")]
     public class RaporlamaController:ControllerBase

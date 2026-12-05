@@ -1,6 +1,7 @@
 using Entities.Data_Transfer_Objects.HastaPanel;
 using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Data_Transfer_Objects.Parametre;
+using Entities.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Presentation.Wrappers;
@@ -10,7 +11,7 @@ namespace Presentation.Controllers
 {
     [ApiController]
     [Route("api/HastaPanel")]
-    [Authorize(Roles = "Hasta")]
+    [Authorize(Roles = Roller.Hasta)]
     public class HastaPanelController : ControllerBase
     {
         private readonly IServiceManager _ServiceManager;

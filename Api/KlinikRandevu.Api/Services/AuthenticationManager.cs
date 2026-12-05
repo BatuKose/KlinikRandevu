@@ -420,7 +420,7 @@ namespace Services
             {
                 new Claim(ClaimTypes.Name, username),
                 new Claim("UserID", userId.ToString()),
-                new Claim(ClaimTypes.Role, personel ? "Personel" : "Hasta")
+                new Claim(ClaimTypes.Role, personel ? Roller.Personel : Roller.Hasta)
             };
 
             var token = new JwtSecurityToken(

@@ -1,6 +1,8 @@
 ﻿
 using Entities.Exeptions;
+using Entities.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -121,8 +123,38 @@ namespace KlinikRandevu.Extensions
                 Encoding.UTF8.GetBytes(configuration["jwt:Key"])
             )
                 };
+                options.Events = new JwtBearerEvents
+                {
+                    OnChallenge = async context =>
+                    {
+                        context.HandleResponse();
+                        await YetkiHatasiYaz(context.Response, StatusCodes.Status401Unauthorized,
+                            "Oturumunuz bulunamadı ya da süresi doldu, lütfen tekrar giriş yapınız");
+                    },
+                    OnForbidden = context => YetkiHatasiYaz(context.Response, StatusCodes.Status403Forbidden,
+                        "Bu işlem için yetkiniz bulunmamaktadır")
+                };
+            });
+
+            var personelPolitikasi = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser()
+                .RequireRole(Roller.Personel)
+                .Build();
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy(Roller.Personel, personelPolitikasi);
+                options.AddPolicy(Roller.Hasta, p => p.RequireAuthenticatedUser().RequireRole(Roller.Hasta));
+                options.FallbackPolicy = personelPolitikasi;
             });
             return services;
+        }
+
+        private static Task YetkiHatasiYaz(HttpResponse response, int statusCode, string mesaj)
+        {
+            if (response.HasStarted) return Task.CompletedTask;
+            response.StatusCode = statusCode;
+            return response.WriteAsJsonAsync(new { IsSuccess = false, Message = mesaj, Data = (object?)null },
+                new System.Text.Json.JsonSerializerOptions());
         }
         public static IServiceCollection ConfigureSwagger(this IServiceCollection services)
         {

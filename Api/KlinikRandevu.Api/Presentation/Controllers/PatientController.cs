@@ -1,4 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.Patient;
+using Entities.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Contracts;
 using System;
@@ -10,6 +12,7 @@ using System.Threading.Tasks;
 namespace Presentation.Controllers
 {
     [ApiController]
+    [Authorize(Roles = Roller.Personel)]
     [Route("api/Patient")]
     // [EnableRateLimiting("RateLimit")]
     public class PatientController: ControllerBase

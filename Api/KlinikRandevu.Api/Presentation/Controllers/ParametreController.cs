@@ -4,6 +4,8 @@ using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Data_Transfer_Objects.Parametre;
 using Entities.Data_Transfer_Objects.Sms;
 using Entities.Data_Transfer_Objects.User;
+using Entities.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.TagHelpers.Cache;
 using Presentation.ActionFilters;
@@ -20,6 +22,7 @@ namespace Presentation.Controllers
 {
     [Route("SistemParametreleri")]
     [ApiController]
+    [Authorize(Roles = Roller.Personel)]
     // [EnableRateLimiting("RateLimit")]
     public class ParametreController:ControllerBase
     {

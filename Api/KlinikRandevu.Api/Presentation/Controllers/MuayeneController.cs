@@ -1,6 +1,7 @@
 ﻿using Entities.Constants;
 using Entities.Data_Transfer_Objects.Muayene;
 using Entities.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Presentation.ActionFilters;
@@ -17,6 +18,7 @@ namespace Presentation.Controllers
 {
 
     [ApiController]
+    [Authorize(Roles = Roller.Personel)]
     [Route("api/Poliklinik")]
    // [EnableRateLimiting("RateLimit")]
     public class MuayeneController:ControllerBase

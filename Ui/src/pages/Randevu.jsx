@@ -12,6 +12,8 @@ import {
 } from '../utils/tarih';
 import { useDoktorVeServisListesi } from '../components/hastaKayit/useDoktorVeServisListesi';
 import YeniRandevuModal from '../components/randevu/YeniRandevuModal';
+import RandevuIptalModal from '../components/randevu/RandevuIptalModal';
+import IptalNedeni from '../components/randevu/IptalNedeni';
 import CalismaPlanlari from '../components/randevu/CalismaPlanlari';
 import Bildirim from '../components/bildirim/Bildirim';
 import Ikon from '../components/ui/Ikon';
@@ -174,6 +176,7 @@ function GunGrubu({ gun, liste, iptalEdilenId, onIptal }) {
             </td>
             <td>
               <span className={`ui-rozet ui-rozet-nokta ${DURUMLAR[durum].rozet}`}>{DURUMLAR[durum].etiket}</span>
+              <IptalNedeni kayit={k} />
             </td>
             <td className="ui-tablo-sag">
               <IptalButonu kayit={k} iptalEdilenId={iptalEdilenId} onIptal={onIptal} />
@@ -227,6 +230,7 @@ function RandevuTakvimi({ haftaBaslangic, kayitlar, iptalEdilenId, onIptal }) {
                     <div className="rd-etkinlik-hasta">{k.ad} {k.soyad}</div>
                     <div className="rd-etkinlik-detay">{k.poliklinik}</div>
                     <div className="rd-etkinlik-detay">{k.doktor}</div>
+                    <IptalNedeni kayit={k} kompakt />
                     <IptalButonu kayit={k} iptalEdilenId={iptalEdilenId} onIptal={onIptal} />
                   </article>
                 );
@@ -250,6 +254,7 @@ export default function Randevu() {
   const [yenidenYukleTetik, setYenidenYukleTetik] = useState(0);
   const [iptalEdilenId, setIptalEdilenId] = useState(null);
   const [iptalHata, setIptalHata] = useState('');
+  const [iptalKaydi, setIptalKaydi] = useState(null);
 
   const tetikle = () => setYenidenYukleTetik((t) => t + 1);
 
@@ -289,15 +294,19 @@ export default function Randevu() {
     [filtrelenmis, durumFiltre]
   );
 
-  const iptalEt = async (id) => {
-    if (!window.confirm('Bu randevuyu iptal etmek istediğine emin misin?')) return;
-    setIptalEdilenId(id);
+  const iptalEt = (id) => {
     setIptalHata('');
+    setIptalKaydi(randevular.find((k) => k.dosyaId === id) ?? { dosyaId: id });
+  };
+
+  // Hata fırlatılırsa RandevuIptalModal içinde gösterilir.
+  const iptalOnayla = async (nedenId, aciklama) => {
+    const id = iptalKaydi.dosyaId;
+    setIptalEdilenId(id);
     try {
-      await muayeneService.randevuIptalEt(id);
+      await muayeneService.randevuIptalEt(id, nedenId, aciklama);
+      setIptalKaydi(null);
       tetikle();
-    } catch (err) {
-      setIptalHata(getApiErrorMessage(err, 'Randevu iptal edilemedi'));
     } finally {
       setIptalEdilenId(null);
     }
@@ -534,6 +543,18 @@ export default function Randevu() {
             setYeniRandevuAcik(false);
             tetikle();
           }}
+        />
+      )}
+
+      {iptalKaydi && (
+        <RandevuIptalModal
+          altBaslik={
+            iptalKaydi.ad
+              ? `${iptalKaydi.ad} ${iptalKaydi.soyad} · ${tarihFormat(iptalKaydi.randevuTarihi)} ${saatFormat(iptalKaydi.randevuTarihi)} · ${iptalKaydi.poliklinik}`
+              : null
+          }
+          onOnayla={iptalOnayla}
+          onKapat={() => setIptalKaydi(null)}
         />
       )}
     </div>

@@ -12,6 +12,8 @@ import {
 import { tarihFormat, saatFormat, yasHesapla } from '../utils/tarih';
 import RandevuVerModal from '../components/hastaKayit/RandevuVerModal';
 import MuayeneKaydiModal from '../components/hastaKayit/MuayeneKaydiModal';
+import RandevuIptalModal from '../components/randevu/RandevuIptalModal';
+import IptalNedeni from '../components/randevu/IptalNedeni';
 import Bildirim from '../components/bildirim/Bildirim';
 import Ikon from '../components/ui/Ikon';
 import { SayfaBaslik, BosDurum, IskeletListe, Avatar, TarihKutu } from '../components/ui/Ortak';
@@ -136,6 +138,7 @@ function YaklasanRandevular({ randevular, yukleniyor, iptalEdilenId, onIptal, on
                     <span className="ui-sayi">{saatFormat(r.randevuTarihi)}</span>
                   </div>
                   <div className="ui-soluk">{r.doktor}{r.uzmanlikDali ? ` · ${r.uzmanlikDali}` : ''}</div>
+                  <IptalNedeni kayit={r} kompakt />
                 </div>
               </button>
               {r.iptal ? (
@@ -220,6 +223,7 @@ export default function HastaKayit() {
   const [randevuModalAcik, setRandevuModalAcik] = useState(false);
   const [muayeneModalAcik, setMuayeneModalAcik] = useState(false);
   const [iptalEdilenId, setIptalEdilenId] = useState(null);
+  const [iptalKaydi, setIptalKaydi] = useState(null);
 
   const secimiTemizle = () => {
     setHasta(null);
@@ -276,15 +280,19 @@ export default function HastaKayit() {
     randevuGecmisiniYukle(secilen.protocol);
   };
 
-  const randevuyuIptalEt = async (dosyaId) => {
-    if (!window.confirm('Bu randevuyu iptal etmek istediğine emin misin?')) return;
-    setIptalEdilenId(dosyaId);
+  const randevuyuIptalEt = (dosyaId) => {
     setListeHata('');
+    setIptalKaydi(randevular.find((r) => r.dosyaId === dosyaId) ?? { dosyaId });
+  };
+
+  // Hata fırlatılırsa RandevuIptalModal içinde gösterilir.
+  const iptalOnayla = async (nedenId, aciklama) => {
+    const id = iptalKaydi.dosyaId;
+    setIptalEdilenId(id);
     try {
-      await muayeneService.randevuIptalEt(dosyaId);
+      await muayeneService.randevuIptalEt(id, nedenId, aciklama);
+      setIptalKaydi(null);
       await randevuGecmisiniYukle(hasta.protocol);
-    } catch (err) {
-      setListeHata(getApiErrorMessage(err, 'Randevu iptal edilemedi'));
     } finally {
       setIptalEdilenId(null);
     }
@@ -684,6 +692,18 @@ export default function HastaKayit() {
             setMuayeneModalAcik(false);
             randevuGecmisiniYukle(hasta.protocol);
           }}
+        />
+      )}
+
+      {iptalKaydi && hasta && (
+        <RandevuIptalModal
+          altBaslik={
+            iptalKaydi.randevuTarihi
+              ? `${hasta.name} ${hasta.surname} · ${tarihFormat(iptalKaydi.randevuTarihi)} ${saatFormat(iptalKaydi.randevuTarihi)} · ${iptalKaydi.poliklinik}`
+              : `${hasta.name} ${hasta.surname}`
+          }
+          onOnayla={iptalOnayla}
+          onKapat={() => setIptalKaydi(null)}
         />
       )}
     </div>

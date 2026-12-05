@@ -18,5 +18,9 @@ namespace Services.Contracts
         Task<ParametreEkleDTO> ParametreGuncelle(ParametreEkleDTO parametre, int id);
         public void RedisAll();
         public void userEkle(userEkleDTO user);
+        Task<List<RandevuIptalNedeniListeDTO>> RandevuIptalNedenleriListeleAsync(bool sadeceAktif);
+        Task<int> RandevuIptalNedeniEkleAsync(RandevuIptalNedeniKaydetDTO model);
+        Task RandevuIptalNedeniGuncelleAsync(int id, RandevuIptalNedeniKaydetDTO model);
+        Task RandevuIptalNedeniSilAsync(int id);
     }
 }

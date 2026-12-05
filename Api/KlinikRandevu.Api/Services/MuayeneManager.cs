@@ -730,12 +730,24 @@ namespace Services
                 <p>Toplam: <strong>{randevular.Count} randevu</strong></p>
             </div>";
         }
-        public async Task<Randevu>RandevuIptalAsync(int randevuId)
+        public async Task<Randevu>RandevuIptalAsync(int randevuId,int iptalnedeni,string? iptalAciklama)
         {
+            var iptalNedeni = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriniGetirId(iptalnedeni);
+
+            if (iptalNedeni is null)
+                throw new NotFoundException("Seçilen iptal nedeni bulunamadı.");
+
+            if (!iptalNedeni.Aktif)
+                throw new BadRequestException("Bu iptal nedeni artık kullanılmıyor.");
+
+            if (iptalNedeni.AciklamaZorunlu && string.IsNullOrWhiteSpace(iptalAciklama))
+                throw new BadRequestException("Bu iptal nedeni için açıklama zorunludur.");
             var randevu= await _repositoryManager.Muayene.GetRandevuById(randevuId);
             if (randevu == null) throw new NotFoundException("Ranevu bilgileri bulunamadı");
             if (randevu.RandevuTarihi<DateTime.Now.Date) throw new BadRequestException("Randevu tarihi geçmiş olan randevu iptal edilemez");
              randevu.iptal=true;
+            randevu.RandevuIptalNedeni=iptalAciklama;
+            randevu.RandevuIptalNedeniId=iptalNedeni.Id;
             await _repositoryManager.saveAsyc();
             var randevuIptalMailParam = await _repositoryManager.SistemParametresi.GetirAsync("RANDEVU_IPTAL_MAILI_GONDER");
             if(randevuIptalMailParam is null)

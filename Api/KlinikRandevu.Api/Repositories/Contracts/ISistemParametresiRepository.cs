@@ -24,5 +24,9 @@ namespace Repositories.Contracts
         Task<bool> BaskaAktifEmailConfigVarMi(int haricId);
         void EmailConfigEkle(EmailConfig entity);
         Task<User> GetUserByUsername(string username);
+        Task<RandevuIptalNedenleri> RandevuIptalNedenleriniGetirId(int id);
+        Task<List<RandevuIptalNedenleri>> RandevuIptalNedenleriListele(bool sadeceAktif);
+        Task<bool> AyniIptalNedeniVarMi(string neden, int haricId);
+        void RandevuIptalNedeniEkle(RandevuIptalNedenleri entity);
     }
 }

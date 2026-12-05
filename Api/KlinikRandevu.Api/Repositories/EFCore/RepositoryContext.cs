@@ -41,6 +41,7 @@ namespace Repositories.EFCore
         public DbSet<SmsConfig>SmsConfig { get; set; }
         public DbSet<EmailConfig> EmailConfig { get; set; }
         public DbSet<RandevuKirmiziListe> RandevuKirmiziListe { get; set; }
+        public DbSet<RandevuIptalNedenleri> RandevuIptalNedenleri { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             foreach (var property in modelBuilder.Model.GetEntityTypes()

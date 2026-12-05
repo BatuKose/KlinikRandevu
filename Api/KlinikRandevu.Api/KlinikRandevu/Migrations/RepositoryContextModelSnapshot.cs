@@ -489,7 +489,7 @@ namespace KlinikRandevu.Migrations
                             Address = "BURSA, Türkiye",
                             BirthDate = new DateTime(2001, 2, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BloodType = 6,
-                            CreatedAt = new DateTime(2026, 11, 21, 14, 30, 12, 518, DateTimeKind.Local).AddTicks(6614),
+                            CreatedAt = new DateTime(2026, 12, 5, 17, 29, 13, 644, DateTimeKind.Local).AddTicks(2336),
                             Gender = 2,
                             IsActive = true,
                             Name = "BATUHAN",
@@ -628,6 +628,12 @@ namespace KlinikRandevu.Migrations
                     b.Property<int>("ProtocolNo")
                         .HasColumnType("int");
 
+                    b.Property<string>("RandevuIptalNedeni")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RandevuIptalNedeniId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("RandevuOzelMesajGonderildi")
                         .HasColumnType("bit");
 
@@ -689,6 +695,29 @@ namespace KlinikRandevu.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("RandevuBekleyenHastalar");
+                });
+
+            modelBuilder.Entity("Entities.Models.RandevuIptalNedenleri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AciklamaZorunlu")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RandevuIptalNedeni")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RandevuIptalNedenleri");
                 });
 
             modelBuilder.Entity("Entities.Models.RandevuKirmiziListe", b =>
@@ -773,7 +802,7 @@ namespace KlinikRandevu.Migrations
                             Aciklama = "D1: Aktif mi (EVET/HAYIR), D2: Hata mesajı",
                             Aktif = true,
                             Deger1 = "EVET",
-                            OlusturmaTarihi = new DateTime(2026, 11, 21, 14, 30, 12, 519, DateTimeKind.Local).AddTicks(9456),
+                            OlusturmaTarihi = new DateTime(2026, 12, 5, 17, 29, 13, 646, DateTimeKind.Local).AddTicks(2948),
                             ParametreAdi = "KADIN_DOGUM_ERKEK_YASAKLA"
                         },
                         new
@@ -784,7 +813,7 @@ namespace KlinikRandevu.Migrations
                             Deger1 = "EVET",
                             Deger2 = "0",
                             Deger3 = "16",
-                            OlusturmaTarihi = new DateTime(2026, 11, 21, 14, 30, 12, 519, DateTimeKind.Local).AddTicks(9466),
+                            OlusturmaTarihi = new DateTime(2026, 12, 5, 17, 29, 13, 646, DateTimeKind.Local).AddTicks(2971),
                             ParametreAdi = "PEDIATRI_YAS_LIMITI"
                         });
                 });

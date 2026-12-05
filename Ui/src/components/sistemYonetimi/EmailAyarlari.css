@@ -96,3 +96,25 @@
 .email-port {
   width: 110px;
 }
+
+/* ── Randevu iptal nedenleri (aynı tablo/buton stilini paylaşır) ── */
+.iptal-nedeni-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.iptal-nedeni-checkbox input,
+.iptal-nedeni-filtre input {
+  width: auto;
+}
+
+.iptal-nedeni-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--renk-metin-ikincil);
+  cursor: pointer;
+}

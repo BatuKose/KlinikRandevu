@@ -134,5 +134,29 @@ namespace Presentation.Controllers
             var aktifMi = await _ServiceManager.EmailService.EmailConfigAktifPasifAsync(id);
             return Ok(ApiResponse<bool>.SuccessResponse(aktifMi));
         }
+        [HttpGet("randevuiptalnedenleri")]
+        public async Task<IActionResult> RandevuIptalNedenleriListele([FromQuery] bool sadeceAktif = false)
+        {
+            var liste = await _ServiceManager.SistemParametreService.RandevuIptalNedenleriListeleAsync(sadeceAktif);
+            return Ok(ApiResponse<List<RandevuIptalNedeniListeDTO>>.SuccessResponse(liste));
+        }
+        [HttpPost("randevuiptalnedeni")]
+        public async Task<IActionResult> RandevuIptalNedeniEkle([FromBody] RandevuIptalNedeniKaydetDTO model)
+        {
+            var id = await _ServiceManager.SistemParametreService.RandevuIptalNedeniEkleAsync(model);
+            return Ok(ApiResponse<int>.SuccessResponse(id));
+        }
+        [HttpPut("randevuiptalnedeni/{id:int}")]
+        public async Task<IActionResult> RandevuIptalNedeniGuncelle([FromRoute] int id, [FromBody] RandevuIptalNedeniKaydetDTO model)
+        {
+            await _ServiceManager.SistemParametreService.RandevuIptalNedeniGuncelleAsync(id, model);
+            return NoContent();
+        }
+        [HttpDelete("randevuiptalnedeni/{id:int}")]
+        public async Task<IActionResult> RandevuIptalNedeniSil([FromRoute] int id)
+        {
+            await _ServiceManager.SistemParametreService.RandevuIptalNedeniSilAsync(id);
+            return NoContent();
+        }
     }
 }

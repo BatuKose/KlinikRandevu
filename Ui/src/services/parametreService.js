@@ -17,4 +17,10 @@ export const parametreService = {
   emailAyariEkle: (data) => api.post('/SistemParametreleri/emailayarikaydet', data),
   emailAyariGuncelle: (data) => api.put('/SistemParametreleri/emailayariguncelle', data),
   emailAyariAktifPasif: (id) => api.patch(`/SistemParametreleri/email/${id}/aktif-pasif`),
+  iptalNedenleriGetir: (sadeceAktif = false) =>
+    api.get('/SistemParametreleri/randevuiptalnedenleri', { params: { sadeceAktif } }),
+  iptalNedeniEkle: (data) => api.post('/SistemParametreleri/randevuiptalnedeni', data),
+  iptalNedeniGuncelle: (id, data) => api.put(`/SistemParametreleri/randevuiptalnedeni/${id}`, data),
+  // Soft delete: backend kaydı pasife alır.
+  iptalNedeniSil: (id) => api.delete(`/SistemParametreleri/randevuiptalnedeni/${id}`),
 };

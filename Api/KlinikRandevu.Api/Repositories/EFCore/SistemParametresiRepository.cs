@@ -109,5 +109,32 @@ namespace Repositories.EFCore
             var result = await _repositoryContext.Users.FirstOrDefaultAsync(u => u.UserName==username);
             return result;
         }
+        public async Task<RandevuIptalNedenleri>RandevuIptalNedenleriniGetirId(int id)
+        {
+            var result = await _repositoryContext.RandevuIptalNedenleri.SingleOrDefaultAsync(x=> x.Id == id);
+            return result;
+
+        }
+
+        public async Task<List<RandevuIptalNedenleri>> RandevuIptalNedenleriListele(bool sadeceAktif)
+        {
+            return await _repositoryContext.RandevuIptalNedenleri
+                .AsNoTracking()
+                .Where(x => !sadeceAktif || x.Aktif)
+                .OrderByDescending(x => x.Aktif)
+                .ThenBy(x => x.RandevuIptalNedeni)
+                .ToListAsync();
+        }
+
+        public async Task<bool> AyniIptalNedeniVarMi(string neden, int haricId)
+        {
+            return await _repositoryContext.RandevuIptalNedenleri
+                .AnyAsync(x => x.Aktif && x.RandevuIptalNedeni == neden && x.Id != haricId);
+        }
+
+        public void RandevuIptalNedeniEkle(RandevuIptalNedenleri entity)
+        {
+            _repositoryContext.RandevuIptalNedenleri.Add(entity);
+        }
     }
 }

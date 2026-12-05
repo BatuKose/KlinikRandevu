@@ -7,6 +7,7 @@ import DoktorEkle from '../components/sistemYonetimi/DoktorEkle';
 import ServisEkle from '../components/sistemYonetimi/ServisEkle';
 import SmsAyarlari from '../components/sistemYonetimi/SmsAyarlari';
 import EmailAyarlari from '../components/sistemYonetimi/EmailAyarlari';
+import RandevuIptalNedenleri from '../components/sistemYonetimi/RandevuIptalNedenleri';
 import './SistemYonetimi.css';
 import Bildirim from '../components/bildirim/Bildirim';
 
@@ -298,6 +299,12 @@ export default function SistemYonetimi() {
           Email Ayarları
         </button>
         <button
+          className={`tab-btn ${aktifTab === 'iptalNedenleri' ? 'aktif' : ''}`}
+          onClick={() => setAktifTab('iptalNedenleri')}
+        >
+          İptal Nedenleri
+        </button>
+        <button
           className={`tab-btn ${aktifTab === 'loglar' ? 'aktif' : ''}`}
           onClick={() => setAktifTab('loglar')}
         >
@@ -412,6 +419,12 @@ export default function SistemYonetimi() {
       {aktifTab === 'email' && (
         <div className="icerik">
           <EmailAyarlari />
+        </div>
+      )}
+
+      {aktifTab === 'iptalNedenleri' && (
+        <div className="icerik">
+          <RandevuIptalNedenleri />
         </div>
       )}
 

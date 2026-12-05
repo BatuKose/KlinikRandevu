@@ -22,6 +22,8 @@ namespace Entities.Models
             public bool hatirlatmaMailiGonderildi { get; set; } = false;
             public bool RandevuOzelMesajGonderildi { get; set; } = false;
             public bool RandevuyaGelmedi {  get; set; } = false;
+            public string? RandevuIptalNedeni { get; set; }
+            public int? RandevuIptalNedeniId { get; set; }
         }
 }
 

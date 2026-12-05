@@ -203,12 +203,15 @@ namespace Repositories.EFCore
                 d.DoktorAd AS Doktor,
                 uz.Ad AS UzmanlikDali,
                 r.RandevuTarihi AS RandevuTarihi,
-                r.iptal AS Iptal
+                r.iptal AS Iptal,
+                ipn.RandevuIptalNedeni AS IptalNedeni,
+                r.RandevuIptalNedeni AS IptalAciklama
             FROM Randevular AS r
             INNER JOIN Patients AS p ON p.Protocol = r.ProtocolNo
             INNER JOIN Poliklinikler AS pol ON pol.PolNo = r.PolNo
             INNER JOIN Doktorlar AS d ON d.doktorNo = r.DoktorNo
             LEFT JOIN UzmanlikDallari AS uz ON uz.Kod = d.doktorUzKod
+            LEFT JOIN RandevuIptalNedenleri AS ipn ON ipn.Id = r.RandevuIptalNedeniId
             WHERE r.RandevuTarihi IS NOT NULL
               AND r.RandevuTarihi > '1900-01-01'
               AND p.IsActive = 1
@@ -310,12 +313,15 @@ namespace Repositories.EFCore
                 d.DoktorAd AS Doktor,
                 uz.Ad AS UzmanlikDali,
                 r.RandevuTarihi AS RandevuTarihi,
-                r.iptal AS Iptal
+                r.iptal AS Iptal,
+                ipn.RandevuIptalNedeni AS IptalNedeni,
+                r.RandevuIptalNedeni AS IptalAciklama
             FROM Randevular AS r
             INNER JOIN Patients AS p ON p.Protocol = r.ProtocolNo
             INNER JOIN Poliklinikler AS pol ON pol.PolNo = r.PolNo
             INNER JOIN Doktorlar AS d ON d.doktorNo = r.DoktorNo
             LEFT JOIN UzmanlikDallari AS uz ON uz.Kod = d.doktorUzKod
+            LEFT JOIN RandevuIptalNedenleri AS ipn ON ipn.Id = r.RandevuIptalNedeniId
             WHERE r.RandevuTarihi IS NOT NULL
               AND r.RandevuTarihi > '1900-01-01'
               AND p.IsActive = 1

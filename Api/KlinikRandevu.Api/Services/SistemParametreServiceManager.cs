@@ -154,5 +154,69 @@ namespace Services
             _repositoryManager.SistemParametresi.userekle(userAdd);
             _repositoryManager.Save();
         }
+
+        public async Task<List<RandevuIptalNedeniListeDTO>> RandevuIptalNedenleriListeleAsync(bool sadeceAktif)
+        {
+            var liste = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriListele(sadeceAktif);
+            return liste.Select(x => new RandevuIptalNedeniListeDTO
+            {
+                Id = x.Id,
+                RandevuIptalNedeni = x.RandevuIptalNedeni,
+                AciklamaZorunlu = x.AciklamaZorunlu,
+                Aktif = x.Aktif
+            }).ToList();
+        }
+
+        public async Task<int> RandevuIptalNedeniEkleAsync(RandevuIptalNedeniKaydetDTO model)
+        {
+            var neden = await IptalNedeniDogrula(model, 0);
+            var entity = new RandevuIptalNedenleri
+            {
+                RandevuIptalNedeni = neden,
+                AciklamaZorunlu = model.AciklamaZorunlu,
+                Aktif = true
+            };
+            _repositoryManager.SistemParametresi.RandevuIptalNedeniEkle(entity);
+            await _repositoryManager.saveAsyc();
+            return entity.Id;
+        }
+
+        public async Task RandevuIptalNedeniGuncelleAsync(int id, RandevuIptalNedeniKaydetDTO model)
+        {
+            var entity = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriniGetirId(id);
+            if (entity is null)
+                throw new NotFoundException("İptal nedeni bulunamadı");
+            if (!entity.Aktif)
+                throw new BadRequestException("Silinmiş iptal nedeni güncellenemez");
+
+            entity.RandevuIptalNedeni = await IptalNedeniDogrula(model, id);
+            entity.AciklamaZorunlu = model.AciklamaZorunlu;
+            await _repositoryManager.saveAsyc();
+        }
+
+        // Soft delete: kayıt silinmez, geçmiş randevularda referansı korunsun diye pasife alınır.
+        public async Task RandevuIptalNedeniSilAsync(int id)
+        {
+            var entity = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriniGetirId(id);
+            if (entity is null)
+                throw new NotFoundException("İptal nedeni bulunamadı");
+            if (!entity.Aktif)
+                throw new BadRequestException("İptal nedeni zaten silinmiş");
+
+            entity.Aktif = false;
+            await _repositoryManager.saveAsyc();
+        }
+
+        private async Task<string> IptalNedeniDogrula(RandevuIptalNedeniKaydetDTO model, int haricId)
+        {
+            var neden = model?.RandevuIptalNedeni?.Trim();
+            if (string.IsNullOrWhiteSpace(neden))
+                throw new BadRequestException("İptal nedeni boş olamaz");
+            if (neden.Length > 200)
+                throw new BadRequestException("İptal nedeni en fazla 200 karakter olabilir");
+            if (await _repositoryManager.SistemParametresi.AyniIptalNedeniVarMi(neden, haricId))
+                throw new BadRequestException("Bu iptal nedeni zaten tanımlı");
+            return neden;
+        }
     }
 }

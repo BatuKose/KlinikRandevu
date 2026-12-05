@@ -16,7 +16,10 @@ export const muayeneService = {
   uzmanlikBranslariniGetir: () => api.get('/api/Poliklinik/uzmanlikBranslariniGetir'),
   doktorEkle: (dto) => api.post('/api/Poliklinik/doktorEkle', dto),
   servisEkle: (dto) => api.post('/api/Poliklinik/servisEkle', dto),
-  randevuIptalEt: (id) => api.patch('/api/Poliklinik/randevuiptalet', null, { params: { id } }),
+  randevuIptalEt: (id, iptalNedeni, iptalAciklama) =>
+    api.patch('/api/Poliklinik/randevuiptalet', null, {
+      params: { id, iptalNedeni, iptalAciklama: iptalAciklama || undefined },
+    }),
   // Toggle: geldi ↔ gelmedi. Muayenesi açılmış randevuda backend 400 döner.
   randevuyaGelmediIsaretle: (randevuId) =>
     api.patch('/api/Poliklinik/randevuyagelmedi', null, { params: { randevuId } }),

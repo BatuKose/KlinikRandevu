@@ -109,9 +109,9 @@ namespace Presentation.Controllers
             return Ok(result);
         }
         [HttpPatch("randevuiptalet")]
-        public async Task<IActionResult> RandevuIptalEt([FromQuery] int id)
+        public async Task<IActionResult> RandevuIptalEt([FromQuery] int id,int iptalNedeni,string?iptalAciklama)
         {
-            var result = await _ServiceManager.MuayeneService.RandevuIptalAsync(id);
+            var result = await _ServiceManager.MuayeneService.RandevuIptalAsync(id,iptalNedeni,iptalAciklama);
             return Ok("Randevu iptal edilmiştir");
         }
         [HttpPost("randevuluHastalarinBilgileri")]

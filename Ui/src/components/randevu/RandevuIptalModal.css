@@ -1,0 +1,117 @@
+/* Randevu iptal modalı — hkm-* modal iskeletinin üzerine sadece neden listesi */
+.rim-nedenler {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rim-nedenler legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--renk-metin-ikincil);
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.rim-neden {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--renk-kenar);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rim-neden:hover {
+  border-color: var(--renk-birincil-kenar);
+}
+
+.rim-neden-secili {
+  border-color: var(--renk-birincil);
+  background: var(--renk-birincil-acik);
+}
+
+.rim-neden input {
+  margin: 0;
+  accent-color: var(--renk-birincil);
+}
+
+.rim-neden-ad {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--renk-metin);
+}
+
+.rim-nedenler:disabled .rim-neden {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.rim-bos {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--renk-uyari);
+  background: var(--renk-uyari-zemin);
+  border: 1px solid var(--renk-uyari-kenar);
+}
+
+.rim-zorunlu {
+  color: var(--renk-tehlike);
+  font-style: normal;
+}
+
+.rim-istege {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--renk-metin-ikincil);
+}
+
+.rim-sayac {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.rim-onayla-btn {
+  color: #fff;
+  background: var(--renk-tehlike);
+  border-color: var(--renk-tehlike);
+}
+
+.rim-onayla-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
+  background: var(--renk-tehlike);
+}
+
+/* ── Listelerde iptal nedeni (IptalNedeni.jsx) ── */
+.iptal-nedeni {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--renk-tehlike);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.iptal-nedeni strong {
+  font-weight: 600;
+}
+
+.iptal-nedeni span {
+  color: var(--renk-metin-ikincil);
+}
+
+.iptal-nedeni-kompakt {
+  font-size: 0.72rem;
+  max-width: none;
+}

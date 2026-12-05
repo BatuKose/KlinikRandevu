@@ -19,7 +19,7 @@ namespace Services.Contracts
         Task<Doctor> DoktoruPasifeAl(int doktor);
         Task<Poliklinik> PoluPasifeAl(int polno);
         Task DoktorGunlukProgramMailiGonderAsync(int doktorNo);
-        Task<Randevu> RandevuIptalAsync(int randevuId);
+        Task<Randevu> RandevuIptalAsync(int randevuId,int iptalnedeni, string? iptalAciklama);
         Task<List<RandevuluHastalarinBilgilerDTO>> RandevuluHastaBilgileriniGetir(
             DateTime basla, DateTime bitis, bool muayeneOldumu);
         Task<teshisler> TeshisEkle(int muayeneId, string teshis);

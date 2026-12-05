@@ -20,5 +20,6 @@ namespace Services.Contracts
         IIcdApiManager IcdApiManager { get; }
         IJobService jobService { get; }
         IRaporlamaService RaporlamaService { get; }
+        IHastaPanelService HastaPanelService { get; }
     }
 }

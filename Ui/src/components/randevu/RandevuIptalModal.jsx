@@ -11,7 +11,15 @@ const ACIKLAMA_MAX = 500;
  * Randevu iptalinde neden seçtirir. Nedenler Sistem Yönetimi > İptal Nedenleri'nden gelir.
  * onOnayla(nedenId, aciklama) promise döner; hata fırlatırsa mesaj modalda gösterilir.
  */
-export default function RandevuIptalModal({ altBaslik, onOnayla, onKapat }) {
+const varsayilanNedenleriGetir = () => parametreService.iptalNedenleriGetir(true);
+
+export default function RandevuIptalModal({
+  altBaslik,
+  onOnayla,
+  onKapat,
+  nedenleriGetir = varsayilanNedenleriGetir,
+  bosMesaj = 'Tanımlı iptal nedeni yok. Sistem Yönetimi > İptal Nedenleri ekranından ekleyiniz.',
+}) {
   const [nedenler, setNedenler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [seciliId, setSeciliId] = useState(null);
@@ -21,8 +29,7 @@ export default function RandevuIptalModal({ altBaslik, onOnayla, onKapat }) {
 
   useEffect(() => {
     let iptal = false;
-    parametreService
-      .iptalNedenleriGetir(true)
+    nedenleriGetir()
       .then((res) => {
         if (!iptal) setNedenler(res.data?.data || []);
       })
@@ -35,6 +42,7 @@ export default function RandevuIptalModal({ altBaslik, onOnayla, onKapat }) {
     return () => {
       iptal = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const secili = nedenler.find((n) => n.id === seciliId);
@@ -76,9 +84,7 @@ export default function RandevuIptalModal({ altBaslik, onOnayla, onKapat }) {
             <legend>İptal nedeni</legend>
             {yukleniyor && <div className="ui-soluk">Yükleniyor...</div>}
             {!yukleniyor && nedenler.length === 0 && !hata && (
-              <div className="rim-bos">
-                Tanımlı iptal nedeni yok. Sistem Yönetimi &gt; İptal Nedenleri ekranından ekleyiniz.
-              </div>
+              <div className="rim-bos">{bosMesaj}</div>
             )}
             {nedenler.map((n) => (
               <label key={n.id} className={`rim-neden${seciliId === n.id ? ' rim-neden-secili' : ''}`}>

@@ -54,6 +54,7 @@ namespace Repositories.EFCore
         }
         public bool aynıUsernameVarmi(string username)
         {
+            
             bool userVarmi = _repositoryContext.Users.Any(u=>u.personel && u.UserName==username);
             return userVarmi;
         }

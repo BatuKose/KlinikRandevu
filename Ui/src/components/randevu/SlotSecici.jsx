@@ -15,7 +15,19 @@ function saatEtiketi(iso) {
 
 // Doktorun çalışma planından üretilen slotları gösterir. Dolu slotlar sadece
 // "bekleme listesine ekle" seçiliyken seçilebilir (backend o durumda hastayı bekletmeye alıyor).
-export default function SlotSecici({ doktorNo, polNo, secili, onSec, beklemeIzinli }) {
+const varsayilanSlotGetir = (doktorNo, polNo, tarih) => muayeneService.musaitSlotlariGetir(doktorNo, polNo, tarih);
+const VARSAYILAN_PLAN_YOK =
+  'Doktorun bu gün için bu poliklinikte çalışma planı yok. Randevu verebilmek için önce Randevu → Çalışma Planları ekranından plan oluşturunuz.';
+
+export default function SlotSecici({
+  doktorNo,
+  polNo,
+  secili,
+  onSec,
+  beklemeIzinli,
+  slotGetir = varsayilanSlotGetir,
+  planYokMesaji = VARSAYILAN_PLAN_YOK,
+}) {
   const [tarih, setTarih] = useState(bugun());
   const [slotlar, setSlotlar] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -32,7 +44,7 @@ export default function SlotSecici({ doktorNo, polNo, secili, onSec, beklemeIzin
       setSlotlar([]);
       onSec(null);
       try {
-        const { data } = await muayeneService.musaitSlotlariGetir(doktorNo, polNo, tarih);
+        const { data } = await slotGetir(doktorNo, polNo, tarih);
         if (!iptal) setSlotlar(data?.data || []);
       } catch (err) {
         if (!iptal) setHata(getApiErrorMessage(err, 'Uygun saatler alınamadı'));
@@ -61,10 +73,7 @@ export default function SlotSecici({ doktorNo, polNo, secili, onSec, beklemeIzin
         {!hazir && <p className="slot-bilgi">Saatleri görmek için doktor ve poliklinik seçiniz.</p>}
         {hazir && yukleniyor && <p className="slot-bilgi">Uygun saatler yükleniyor...</p>}
         {hazir && !yukleniyor && !hata && slotlar.length === 0 && (
-          <p className="slot-bilgi slot-bilgi-uyari">
-            Doktorun bu gün için bu poliklinikte çalışma planı yok. Randevu verebilmek için önce
-            Randevu → Çalışma Planları ekranından plan oluşturunuz.
-          </p>
+          <p className="slot-bilgi slot-bilgi-uyari">{planYokMesaji}</p>
         )}
         {hazir && !yukleniyor && slotlar.length > 0 && (
           <>

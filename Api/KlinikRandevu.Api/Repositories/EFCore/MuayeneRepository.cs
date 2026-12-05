@@ -739,6 +739,14 @@ namespace Repositories.EFCore
             var tedaviler = await _repositoryContext.TedaviKaydi.Where(t => t.prtokol==protokol && t.Odendi==false).ToListAsync();
             return tedaviler;
         }
+        public async Task<List<TedaviKaydi>> MuayenelerinTedavileriniGetir(List<int> muayeneIdleri)
+        {
+            if (muayeneIdleri.Count == 0) return new List<TedaviKaydi>();
+            return await _repositoryContext.TedaviKaydi
+                .AsNoTracking()
+                .Where(t => muayeneIdleri.Contains(t.MuyaneId))
+                .ToListAsync();
+        }
         public async Task<TedaviKaydi> TedaviKaydiGetir(int dosyaid)
         {
             try

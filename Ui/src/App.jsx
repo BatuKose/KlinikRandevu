@@ -9,6 +9,8 @@ import Randevu from './pages/Randevu';
 import Poliklinik from './pages/Poliklinik';
 import SistemYonetimi from './pages/SistemYonetimi';
 import Raporlama from './pages/Raporlama';
+import HastaPanel from './pages/HastaPanel';
+import { ROLLER } from './utils/jwt';
 
 function App() {
   return (
@@ -17,9 +19,17 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route
+            path="/hasta"
+            element={
+              <ProtectedRoute rol={ROLLER.hasta}>
+                <HastaPanel />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute rol={ROLLER.personel}>
                 <Layout />
               </ProtectedRoute>
             }

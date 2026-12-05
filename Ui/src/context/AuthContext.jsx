@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { setOnAuthFailure } from '../services/api';
 import { tokenStorage } from '../services/tokenStorage';
-import { decodeToken, getUsernameFromToken, isTokenExpired } from '../utils/jwt';
+import { ROLLER, decodeToken, getRoleFromToken, getUsernameFromToken, isTokenExpired } from '../utils/jwt';
 
 const AuthContext = createContext(null);
 
 function userFromAccessToken(accessToken) {
   const decoded = decodeToken(accessToken);
   if (!decoded || isTokenExpired(decoded)) return null;
-  return { username: getUsernameFromToken(decoded) };
+  return { username: getUsernameFromToken(decoded), rol: getRoleFromToken(decoded) || ROLLER.personel };
 }
 
 export function AuthProvider({ children }) {
@@ -35,7 +35,9 @@ export function AuthProvider({ children }) {
       ? await authService.hastaLogin(kimlik, password)
       : await authService.login(kimlik, password);
     tokenStorage.setTokens(data.accessToken, data.refreshToken);
-    setUser(userFromAccessToken(data.accessToken));
+    const yeniKullanici = userFromAccessToken(data.accessToken);
+    setUser(yeniKullanici);
+    return yeniKullanici;
   }, []);
 
   const value = {

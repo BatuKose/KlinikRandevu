@@ -72,6 +72,15 @@ namespace Repositories.EFCore
             return result;
         }
 
+        public async Task<Patient?> GetAktifPatientByTcAsync(long tc)
+        {
+            return await _repositoryContext.Patients
+                .AsNoTracking()
+                .Where(p => p.TcKimlik == tc && p.IsActive)
+                .OrderByDescending(p => p.Protocol)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<bool> PhoneExists(string number)
         {
             var phone = await _repositoryContext.Patients.AnyAsync(p => p.Phone==number);

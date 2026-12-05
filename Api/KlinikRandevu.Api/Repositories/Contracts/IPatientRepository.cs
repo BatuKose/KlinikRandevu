@@ -16,6 +16,7 @@ namespace Repositories.Contracts
         Task<bool> TcExists(long number);
         Task<List<GetPatientDTO>>getPatientAsync(string aramaMetni);
         Task<Patient> GetPatientByProtokolASycn(int protokol);
-     
+        Task<Patient?> GetAktifPatientByTcAsync(long tc);
+
     }
 }

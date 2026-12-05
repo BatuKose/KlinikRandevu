@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../utils/apiError';
+import { rolAnaSayfasi } from '../utils/jwt';
 import './Login.css';
 import Bildirim from '../components/bildirim/Bildirim';
 import TemaButonu from '../components/ui/TemaButonu';
@@ -52,8 +53,10 @@ export default function Login() {
     setHata('');
     setYukleniyor(true);
     try {
-      await login(girilenKimlik, password, hastaGirisi);
-      navigate(hedefYol, { replace: true });
+      const kullanici = await login(girilenKimlik, password, hastaGirisi);
+      const anaSayfa = rolAnaSayfasi(kullanici?.rol);
+      const hedefUygun = anaSayfa === '/hasta' ? hedefYol.startsWith('/hasta') : !hedefYol.startsWith('/hasta');
+      navigate(hedefUygun ? hedefYol : anaSayfa, { replace: true });
     } catch (err) {
       setHata(getApiErrorMessage(err, 'Giriş başarısız'));
     } finally {

@@ -22,6 +22,7 @@ namespace Services
         private readonly Lazy<IIcdApiManager> _IcdApiManager;
         private readonly Lazy<IJobService> _jobService;
         private readonly Lazy<IRaporlamaService> _raporlamaService;
+        private readonly Lazy<IHastaPanelService> _hastaPanelService;
         public ServiceManager(
             IRepositoryManager repositoryManager,
             IMemoryCache cache,
@@ -55,6 +56,8 @@ namespace Services
             _jobService = new Lazy<IJobService>(() =>
                 new JobManger(repositoryManager, _mailService.Value, _twilioSmsManager.Value, jobLogger, httpClientFactory));
             _raporlamaService= new Lazy<IRaporlamaService>(()=>new RaporlamaManager(repositoryManager, cache, RaporlamaLogger));
+            _hastaPanelService = new Lazy<IHastaPanelService>(() =>
+                new HastaPanelManager(repositoryManager, _MuayeneService.Value, _sistemParametreService.Value, httpContextAccessor));
         }
         public IPatientService PatientService => _patientService.Value;
         public IMuayeneService MuayeneService => _MuayeneService.Value;
@@ -68,5 +71,6 @@ namespace Services
         public IIcdApiManager IcdApiManager => _IcdApiManager.Value;
         public IJobService jobService => _jobService.Value;     
         public IRaporlamaService RaporlamaService => _raporlamaService.Value;
+        public IHastaPanelService HastaPanelService => _hastaPanelService.Value;
     }
 }

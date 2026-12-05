@@ -24,6 +24,18 @@ export function getUsernameFromToken(decoded) {
   return decoded[NAME_CLAIM_URI] || decoded.unique_name || decoded.name || null;
 }
 
+const ROLE_CLAIM_URI = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+
+export const ROLLER = { personel: 'Personel', hasta: 'Hasta' };
+
+export function getRoleFromToken(decoded) {
+  if (!decoded) return null;
+  const rol = decoded[ROLE_CLAIM_URI] ?? decoded.role ?? null;
+  return Array.isArray(rol) ? rol[0] : rol;
+}
+
+export const rolAnaSayfasi = (rol) => (rol === ROLLER.hasta ? '/hasta' : '/');
+
 export function getUserIdFromToken(decoded) {
   if (!decoded) return null;
   return decoded.UserID ?? null;

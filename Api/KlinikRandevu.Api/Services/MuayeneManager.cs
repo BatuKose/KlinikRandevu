@@ -886,6 +886,16 @@ namespace Services
                 TimeSpan bitisSaati = new TimeSpan(now.Hour, now.Minute, now.Second);
                 muayene.BitisSaati= bitisSaati;
                 logYaz($"muayeneOnay bitis Saati: {bitisSaati}", muayene.Id, "muayene");
+                var muayeneSonrasiDeperlendirmeParametre = await _repositoryManager.SistemParametresi.GetirAsync("MUAYENE_SONRASI_DEGERLENDIRME");
+                if(muayeneSonrasiDeperlendirmeParametre is null)
+                {
+                    parametreEke("muayeneSonrasiDeperlendirmeParametre");
+                }
+                var degerlendirmeParametreDeger = muayeneSonrasiDeperlendirmeParametre?.Deger1?.ToUpper()??"HAYOR";
+                if(degerlendirmeParametreDeger=="EVET")
+                {
+                    MuayeneDegerlendirmeMailiGonder(id);
+                }
             }
             else
             {
@@ -894,6 +904,21 @@ namespace Services
 
               await _repositoryManager.saveAsyc();
              return id;
+        }
+        private void MuayeneDegerlendirmeMailiGonder(int muayeneId)
+        {
+            var muayene = _repositoryManager.Muayene.MuayenesiDegerlendirilcekKaydiGetir(muayeneId);
+            if(muayene!=null)
+            {
+                var hasta = _repositoryManager.Patient.GetPatientByProtokol(muayene.ProtocolNo);
+                if(hasta!=null && hasta.Email!=null)
+                {
+                    string mail = hasta.Email;
+                    string konu = "Muayene sonrası değerlendir hk";
+                    string mesaj = $"{muayene.MuayeneTarihi} tarihli muayeniz için, Muayene değerlendirme sekmesinden, muayenenizi değerlendirebilirsiniz. Sağlıklı günler dileriz. ";
+                    _emailService.MailGonder(mail,konu,mesaj);
+                }
+            }
         }
         private void parametreEke(string paramName)
         {

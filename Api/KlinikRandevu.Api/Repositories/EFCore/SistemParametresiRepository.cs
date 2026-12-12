@@ -81,6 +81,23 @@ namespace Repositories.EFCore
 
             return email;
         }
+        public GetEmailConfigDTO? GetEmailAsyncYok()
+        {
+            var email =  _repositoryContext.EmailConfig
+                .AsNoTracking()
+                .Where(e => e.Active)
+                .Select(e => new GetEmailConfigDTO
+                {
+                    SenderEmail = e.SenderEmail,
+                    Password= e.Password,
+                    Port= e.Port,
+                    SenderName= e.SenderName,
+                    SmtpServer=e.SmtpServer
+                })
+                .FirstOrDefault();
+
+            return email;
+        }
 
         public async Task<List<EmailConfig>> EmailConfigListele()
         {

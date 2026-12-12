@@ -19,6 +19,7 @@ namespace Presentation.Controllers
 
     [ApiController]
     [Authorize(Roles = Roller.Personel)]
+    //  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQURNSU4iLCJVc2VySUQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiUGVyc29uZWwiLCJleHAiOjE3OTcxMzIxNzUsImlzcyI6IktsaW5pa1JhbmRldnUiLCJhdWQiOiJLbGluaWtSYW5kZXZ1QXBpIn0.RSLKIFG_st2PRzh5wkZB-z8ASUWruvt5lIX4El3T1Ro
     [Route("api/Poliklinik")]
    // [EnableRateLimiting("RateLimit")]
     public class MuayeneController:ControllerBase

@@ -131,5 +131,6 @@ namespace Repositories.Contracts
         Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>> HastaPanelMuayeneDegerlendirmeleriYapilcaklariGetir(int protokol);
         Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleriniGetir(int protokol);
         Task<MuayeneDegerlendirme?> GetMuayeneDegerlendirmeById(int id);
+        public MuayeneKaydi MuayenesiDegerlendirilcekKaydiGetir(int id);
     }
 }

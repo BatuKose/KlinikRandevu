@@ -33,5 +33,6 @@ namespace Repositories.Contracts
         public bool SistemdeCepTelefonuMevcutMu(string telefon, int haricUserId = 0, bool personel = true);
         Task<List<User>> UserListele(bool personel);
         Task<User?> GetUserById(int id);
+        public GetEmailConfigDTO? GetEmailAsyncYok();
     }
 }

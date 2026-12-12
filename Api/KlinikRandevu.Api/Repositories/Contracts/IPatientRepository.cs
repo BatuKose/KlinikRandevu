@@ -17,6 +17,6 @@ namespace Repositories.Contracts
         Task<List<GetPatientDTO>>getPatientAsync(string aramaMetni);
         Task<Patient> GetPatientByProtokolASycn(int protokol);
         Task<Patient?> GetAktifPatientByTcAsync(long tc);
-
+        public Patient GetPatientByProtokol(int protokol);
     }
 }

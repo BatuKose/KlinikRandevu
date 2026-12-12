@@ -495,6 +495,11 @@ namespace Repositories.EFCore
                 return null;
             }
         }
+        public MuayeneKaydi MuayenesiDegerlendirilcekKaydiGetir(int id)
+        {
+            var muayene =  _repositoryContext.MuayeneKaydis.SingleOrDefault(i => i.Id== id && i.IsActive==true);
+            return muayene;
+        }
         public async Task<bool>MuayenedeAyniTeshisdenVarmi(int muayeneId,string tcode)
         {
             bool result = await _repositoryContext.Teshisler.AnyAsync(m => m.muayeneId==muayeneId && m.teshisKod==tcode);

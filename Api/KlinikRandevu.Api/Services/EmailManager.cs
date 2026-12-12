@@ -58,6 +58,41 @@ namespace Services
 
             
         }
+        public void MailGonder(string aliciMail, string konu, string htmlIcerik)
+        {
+            try
+            {
+
+                var emailConfig =  _repositoryManager.SistemParametresi.GetEmailAsyncYok();
+                if (emailConfig != null)
+                {
+                    var smtpServer = emailConfig.SmtpServer;
+                    var port = emailConfig.Port;
+                    var senderEmail = emailConfig.SenderEmail;
+                    var senderName = emailConfig.SenderName;
+                    var password = emailConfig.Password;
+
+                    var mesaj = new MimeMessage();
+                    mesaj.From.Add(new MailboxAddress(senderName, senderEmail));
+                    mesaj.To.Add(MailboxAddress.Parse(aliciMail));
+                    mesaj.Subject = konu;
+                    mesaj.Body = new BodyBuilder { HtmlBody = htmlIcerik }.ToMessageBody();
+
+                    using var smtp = new SmtpClient();
+                     smtp.Connect(smtpServer, port, SecureSocketOptions.StartTls);
+                     smtp.Authenticate(senderEmail, password);
+                     smtp.Send(mesaj);
+                     smtp.Disconnect(true);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("**********Mail Gönderilemedi Hataları kontrol ediniz****************");
+                _logger.LogWarning(ex.ToString());
+            }
+
+
+        }
 
         public async Task RandevuOnayMailiGonder(string aliciMail, string hastaAdi, string doktorAdi, DateTime randevuTarihi)
         {

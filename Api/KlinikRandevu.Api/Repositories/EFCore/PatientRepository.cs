@@ -71,6 +71,11 @@ namespace Repositories.EFCore
             var result = _repositoryContext.Patients.SingleOrDefaultAsync(p=>p.Protocol==protokol);
             return result;
         }
+        public Patient GetPatientByProtokol(int protokol)
+        {
+            var result = _repositoryContext.Patients.SingleOrDefault(p => p.Protocol==protokol);
+            return result;
+        }
 
         public async Task<Patient?> GetAktifPatientByTcAsync(long tc)
         {

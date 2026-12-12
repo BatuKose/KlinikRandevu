@@ -16,5 +16,6 @@ namespace Services.Contracts
         Task<int> EmailConfigEkleAsync(InsertEmailConfigDto model);
         Task EmailConfigGuncelleAsync(UpdateEmailConfigDto model);
         Task<bool> EmailConfigAktifPasifAsync(int id);
+        public void MailGonder(string aliciMail, string konu, string htmlIcerik);
     }
 }

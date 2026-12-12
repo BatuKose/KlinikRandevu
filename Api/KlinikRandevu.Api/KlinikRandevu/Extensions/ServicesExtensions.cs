@@ -109,6 +109,11 @@ namespace KlinikRandevu.Extensions
 
         public static IServiceCollection ConfigureJWTToken(this IServiceCollection services,IConfiguration configuration)
         {
+            var jwtKey = configuration["jwt:Key"];
+            if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+                throw new InvalidOperationException(
+                    "jwt:Key tanımlı değil ya da 32 karakterden kısa. Anahtarı appsettings.json'a değil user-secrets veya ortam değişkenine (jwt__Key) yazınız.");
+
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options=>
             {
                 options.TokenValidationParameters= new TokenValidationParameters
@@ -120,7 +125,7 @@ namespace KlinikRandevu.Extensions
                     ValidIssuer = configuration["jwt:Issuer"],
                     ValidAudience = configuration["jwt:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(configuration["jwt:Key"])
+                Encoding.UTF8.GetBytes(jwtKey)
             )
                 };
                 options.Events = new JwtBearerEvents

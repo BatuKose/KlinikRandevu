@@ -1,5 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.Job;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Enums;
 using Entities.Models;
 using System;
@@ -125,5 +126,10 @@ namespace Repositories.Contracts
         Task<RandevuKirmiziListe?> KirmiziListeHastasınıGetir(long hastaTc);
         Task<List<KirimiziListeDto>> KisitlamasiBitenleriGetir();
         Task KirimiziListeKisitlamasiKalkanlariUpdatele(IEnumerable<long> hastaTcler);
+        public void MuayeneDegerlendirmeKaydet(MuayeneDegerlendirme model);
+        Task<bool> MuayeneDahaOnceDegerlendirilmisMı(int muayeneId);
+        Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>> HastaPanelMuayeneDegerlendirmeleriYapilcaklariGetir(int protokol);
+        Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleriniGetir(int protokol);
+        Task<MuayeneDegerlendirme?> GetMuayeneDegerlendirmeById(int id);
     }
 }

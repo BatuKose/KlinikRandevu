@@ -601,3 +601,137 @@
     grid-template-columns: 1fr;
   }
 }
+
+.hp-degerlendirme-aciklama {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.hp-degerlendirme-aciklama svg {
+  width: 15px;
+  min-width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
+
+.hp-degerlendir-btn {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hp-degerlendirme-modal {
+  max-width: 480px;
+}
+
+.hp-puan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--renk-yuzey-ikincil);
+  border: 1px solid var(--renk-kenar);
+}
+
+.hp-puan-baslik {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--renk-metin);
+}
+
+.hp-yildizlar {
+  display: flex;
+  gap: 4px;
+}
+
+.hp-yildiz {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--renk-kenar-koyu);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.hp-yildiz svg {
+  width: 32px;
+  height: 32px;
+}
+
+.hp-yildiz:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+.hp-yildiz:focus-visible {
+  outline: 2px solid var(--renk-birincil);
+  outline-offset: 1px;
+}
+
+.hp-yildiz:disabled {
+  cursor: default;
+}
+
+.hp-yildiz-dolu {
+  color: var(--renk-uyari);
+}
+
+.hp-yildiz-dolu svg {
+  fill: currentColor;
+}
+
+.hp-puan-etiket {
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.hp-istege {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--renk-metin-ikincil);
+}
+
+.hp-karakter-sayac {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.hp-degerlendirme-modal .hp-checkbox {
+  margin-bottom: 12px;
+}
+
+.hp-yildiz-gosterge {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--renk-kenar-koyu);
+}
+
+.hp-yildiz-gosterge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hp-yildiz-gosterge .hp-yildiz-dolu {
+  color: var(--renk-uyari);
+  fill: currentColor;
+}
+
+.hp-degerlendirme-yorum {
+  margin: 6px 0 2px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--renk-metin);
+  overflow-wrap: anywhere;
+}

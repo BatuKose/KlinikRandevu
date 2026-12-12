@@ -1,5 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.IcdApi;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Data_Transfer_Objects.Patient;
 using Entities.Enums;
 using Entities.Exceptions.CustomExceptions;
@@ -1634,6 +1635,113 @@ namespace Services
                 randevuModel.RandevuyaGelmedi=false;
             }
             _repositoryManager.Save();
+        }
+        public async Task<int> MuayeneDegerlendir(int hastaProtokol, MuayeneDegerlendirmeEkleDTO model) // randevu id-->muayene id
+        {
+            if (model is null)
+                throw new BadRequestException("Değerlendirme bilgileri boş olamaz.");
+
+            var yorum = DegerlendirmeBilgileriniDogrula(model.Puan, model.Yorum);
+
+            var muayene = await _repositoryManager.Muayene.GetMuayeneById(model.MuayeneId);
+            if (muayene is null || muayene.ProtocolNo != hastaProtokol)
+                throw new NotFoundException("Muayene bilgisine ulaşılamadı.");
+
+            if (muayene.BitisSaati is null)
+                throw new BadRequestException("Onaylanmamış muayene değerlendirilemez.");
+
+            DegerlendirmeSuresiniKontrolEt(muayene.MuayeneTarihi);
+
+            bool dahaOnceVar = await _repositoryManager.Muayene.MuayeneDahaOnceDegerlendirilmisMı(muayene.Id);
+            if (dahaOnceVar)
+                throw new BadRequestException("Bu muayeneyi zaten değerlendirdiniz.");
+
+            var kayit = new MuayeneDegerlendirme
+            {
+                RandevuId = muayene.Id,
+                HastaId = hastaProtokol,
+                DoktorId = muayene.DoktorNo,
+                PoliklinikId = muayene.PolNo,
+                Puan = model.Puan,
+                Yorum = yorum,
+                Anonim = model.Anonim,
+                OlusturmaTarihi = DateTime.UtcNow
+            };
+
+            _repositoryManager.Muayene.MuayeneDegerlendirmeKaydet(kayit);
+            await _repositoryManager.saveAsyc();
+
+            return kayit.Id;
+        }
+
+        public async Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>>HastaninDegerlendircekMuayeneleri(int protokolNo)
+        {
+            var data = await _repositoryManager.Muayene.HastaPanelMuayeneDegerlendirmeleriYapilcaklariGetir(protokolNo);
+            if (data is not null && data.Count>0)
+            {
+                return data;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public async Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleri(int protokolNo)
+        {
+            var liste = await _repositoryManager.Muayene.HastaninMuayeneDegerlendirmeleriniGetir(protokolNo);
+            foreach (var kayit in liste)
+                kayit.Guncellenebilir = DegerlendirmeSuresiIcindeMi(kayit.MuayeneTarihi);
+            return liste;
+        }
+
+        public async Task MuayeneDegerlendirmeGuncelle(int hastaProtokol, int degerlendirmeId, MuayeneDegerlendirmeGuncelleDTO model)
+        {
+            if (model is null)
+                throw new BadRequestException("Değerlendirme bilgileri boş olamaz.");
+
+            var yorum = DegerlendirmeBilgileriniDogrula(model.Puan, model.Yorum);
+
+            var kayit = await _repositoryManager.Muayene.GetMuayeneDegerlendirmeById(degerlendirmeId);
+            if (kayit is null || kayit.HastaId != hastaProtokol)
+                throw new NotFoundException("Değerlendirme bilgisine ulaşılamadı.");
+
+            var muayene = await _repositoryManager.Muayene.GetMuayeneById(kayit.RandevuId)
+                ?? throw new NotFoundException("Muayene bilgisine ulaşılamadı.");
+
+            DegerlendirmeSuresiniKontrolEt(muayene.MuayeneTarihi);
+
+            kayit.Puan = model.Puan;
+            kayit.Yorum = yorum;
+            kayit.Anonim = model.Anonim;
+            kayit.GuncellemeTarihi = DateTime.UtcNow;
+            await _repositoryManager.saveAsyc();
+        }
+
+        private const int DegerlendirmeGunSiniri = 4;
+
+        private static bool DegerlendirmeSuresiIcindeMi(DateTime muayeneTarihi) =>
+            muayeneTarihi.Date <= DateTime.Today && muayeneTarihi.Date >= DateTime.Today.AddDays(-DegerlendirmeGunSiniri);
+
+        private static void DegerlendirmeSuresiniKontrolEt(DateTime muayeneTarihi)
+        {
+            if (muayeneTarihi.Date > DateTime.Today)
+                throw new BadRequestException("Henüz gerçekleşmemiş muayene değerlendirilemez.");
+
+            if (!DegerlendirmeSuresiIcindeMi(muayeneTarihi))
+                throw new BadRequestException($"Değerlendirme süresi dolmuştur. Muayeneler {DegerlendirmeGunSiniri} gün içinde değerlendirilebilir.");
+        }
+
+        private static string? DegerlendirmeBilgileriniDogrula(byte puan, string? yorum)
+        {
+            if (puan < 1 || puan > 5)
+                throw new BadRequestException("Puan 1 ile 5 arasında olmalıdır.");
+
+            var temizYorum = string.IsNullOrWhiteSpace(yorum) ? null : yorum.Trim();
+            if (temizYorum is not null && (temizYorum.Length < 10 || temizYorum.Length > 500))
+                throw new BadRequestException("Yorum 10 ile 500 karakter arasında olmalıdır.");
+
+            return temizYorum;
         }
     }
 }

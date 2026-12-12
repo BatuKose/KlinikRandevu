@@ -1,5 +1,6 @@
 using Entities.Data_Transfer_Objects.HastaPanel;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Data_Transfer_Objects.Parametre;
 
 namespace Services.Contracts
@@ -18,5 +19,9 @@ namespace Services.Contracts
         Task<HastaPanelMuayeneDetayDTO> MuayeneDetayGetirAsync(int muayeneId);
         Task<double> OdemeYapAsync(int muayeneId);
         Task<List<HastaTaahütnameListeDTO>> TaahutnamelerimGetirAsync();
+        Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO>> DegerlendirilecekMuayenelerGetirAsync();
+        Task MuayeneDegerlendirAsync(MuayeneDegerlendirmeEkleDTO model);
+        Task<List<MuayeneDegerlendirmeListeDTO>> DegerlendirmelerimGetirAsync();
+        Task MuayeneDegerlendirmeGuncelleAsync(int degerlendirmeId, MuayeneDegerlendirmeGuncelleDTO model);
     }
 }

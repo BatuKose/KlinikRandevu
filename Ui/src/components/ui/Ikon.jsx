@@ -198,6 +198,7 @@ const YOLLAR = {
     </>
   ),
   tik: <polyline points="20 6 9 17 4 12" />,
+  yildiz: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
   bilgi: (
     <>
       <circle cx="12" cy="12" r="10" />

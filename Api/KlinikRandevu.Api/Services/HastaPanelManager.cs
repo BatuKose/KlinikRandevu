@@ -1,5 +1,6 @@
 using Entities.Data_Transfer_Objects.HastaPanel;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Data_Transfer_Objects.Parametre;
 using Entities.Data_Transfer_Objects.Patient;
 using Entities.Enums;
@@ -248,6 +249,32 @@ namespace Services
         {
             var hasta = await HastaGetir();
             return await _repositoryManager.Muayene.HastaninTaahütnameleriniGetir(hasta.Protocol);
+        }
+
+        public async Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO>> DegerlendirilecekMuayenelerGetirAsync()
+        {
+            var hasta = await HastaGetir();
+            var liste = await _muayeneService.HastaninDegerlendircekMuayeneleri(hasta.Protocol);
+            return liste?.OfType<MuayeneDegerlendirilmesiYapilacaklariGetirDTO>().ToList()
+                ?? new List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO>();
+        }
+
+        public async Task MuayeneDegerlendirAsync(MuayeneDegerlendirmeEkleDTO model)
+        {
+            var hasta = await HastaGetir();
+            await _muayeneService.MuayeneDegerlendir(hasta.Protocol, model);
+        }
+
+        public async Task<List<MuayeneDegerlendirmeListeDTO>> DegerlendirmelerimGetirAsync()
+        {
+            var hasta = await HastaGetir();
+            return await _muayeneService.HastaninMuayeneDegerlendirmeleri(hasta.Protocol);
+        }
+
+        public async Task MuayeneDegerlendirmeGuncelleAsync(int degerlendirmeId, MuayeneDegerlendirmeGuncelleDTO model)
+        {
+            var hasta = await HastaGetir();
+            await _muayeneService.MuayeneDegerlendirmeGuncelle(hasta.Protocol, degerlendirmeId, model);
         }
 
         private async Task<List<HastaPanelMuayeneDTO>> MuayeneleriGetir(int protokol)

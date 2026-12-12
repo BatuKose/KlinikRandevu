@@ -10,6 +10,7 @@ import HastaRandevuAl from '../components/hastaPanel/HastaRandevuAl';
 import HastaRandevularim from '../components/hastaPanel/HastaRandevularim';
 import HastaMuayeneler from '../components/hastaPanel/HastaMuayeneler';
 import KlinikKaydiFormu from '../components/hastaPanel/KlinikKaydiFormu';
+import HastaDegerlendirmeler from '../components/hastaPanel/HastaDegerlendirmeler';
 import { paraFormat, saatFormat, tarihFormat, yaklasanMi } from '../components/hastaPanel/hastaPanelYardimci';
 import './HastaPanel.css';
 
@@ -17,6 +18,7 @@ const SEKMELER = [
   { deger: 'randevular', etiket: 'Randevularım', ikon: 'takvim' },
   { deger: 'randevuAl', etiket: 'Randevu Al', ikon: 'takvimArti' },
   { deger: 'muayeneler', etiket: 'Muayene ve Ödemeler', ikon: 'dosya' },
+  { deger: 'degerlendirme', etiket: 'Muayene Değerlendirme', ikon: 'yildiz' },
 ];
 
 function veriAl(sonuc) {
@@ -72,6 +74,9 @@ export default function HastaPanel() {
     if (hedefSekme) setSekme(hedefSekme);
     verileriYukle(profil?.klinikKaydiVar);
   };
+
+  const degerlendirmeHatasi = useCallback((metin) => setMesaj({ tip: 'hata', metin }), []);
+  const degerlendirmeBasarili = useCallback((metin) => setMesaj({ tip: 'basari', metin }), []);
 
   const klinikKaydiAcildi = async (yeniProfil) => {
     const guncelProfil = yeniProfil ?? { ...profil, klinikKaydiVar: true };
@@ -182,6 +187,9 @@ export default function HastaPanel() {
                     taahutnameler={taahutnameler}
                     onOdemeYapildi={(metin) => basariliIslem(metin)}
                   />
+                )}
+                {sekme === 'degerlendirme' && (
+                  <HastaDegerlendirmeler onBasari={degerlendirmeBasarili} onHata={degerlendirmeHatasi} />
                 )}
               </>
             )}

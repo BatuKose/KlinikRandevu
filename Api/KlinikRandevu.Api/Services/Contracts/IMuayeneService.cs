@@ -1,4 +1,5 @@
 ﻿using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Models;
 using System;
 using System.Collections.Generic;
@@ -53,5 +54,9 @@ namespace Services.Contracts
         Task CalismaPlaniPasifeAlAsync(int id);
         Task<List<RandevuSlotDTO>> MusaitSlotlariGetirAsync(int doktorNo, int polNo, DateTime tarih);
         public void RandevuyaGelmediIsaretle(int randevuId);
+        Task<int> MuayeneDegerlendir(int hastaProtokol, MuayeneDegerlendirmeEkleDTO model);
+        Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>> HastaninDegerlendircekMuayeneleri(int protokolNo);
+        Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleri(int protokolNo);
+        Task MuayeneDegerlendirmeGuncelle(int hastaProtokol, int degerlendirmeId, MuayeneDegerlendirmeGuncelleDTO model);
     }
 }

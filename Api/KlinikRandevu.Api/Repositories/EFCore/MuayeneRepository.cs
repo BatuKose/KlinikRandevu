@@ -1,5 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.Job;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Enums;
 using Entities.Models;
 using Microsoft.AspNetCore.Components.Web;
@@ -1226,7 +1227,7 @@ namespace Repositories.EFCore
         public bool RandevuyaMuayeneAcilmisMi(int randevuId)
         {
             var sqlParams = new[]
-{
+            {
                 new SqlParameter("@randevuId", SqlDbType.Int) { Value = randevuId }
             };
 
@@ -1291,7 +1292,75 @@ namespace Repositories.EFCore
                 await _repositoryContext.Database.ExecuteSqlRawAsync(sql);
             }
         }
-        
+        public void MuayeneDegerlendirmeKaydet(MuayeneDegerlendirme model)
+        {
+            _repositoryContext.MuayeneDegerlendirme.Add(model);
+        }
+        public async Task<bool>MuayeneDahaOnceDegerlendirilmisMı(int muayeneId)
+        {
+            var result = await _repositoryContext.MuayeneDegerlendirme.AnyAsync(m => m.RandevuId==muayeneId);
+            return result;
+        }
+        public async Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>>HastaPanelMuayeneDegerlendirmeleriYapilcaklariGetir(int protokol)
+        {
+         try
+            {
+                var sqlParams = new[]
+         {
+                new SqlParameter("@protokol", SqlDbType.Int) { Value = protokol }
+            };
+                return await _repositoryContext.Database.SqlQueryRaw<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>(@"
+                SELECT 
+                    m.Id as id,pol.Name as poladi, CAST(m.MuayeneTarihi AS date) as muayenetarihi,d.DoktorAd as doktor
+                    FROM MuayeneKayitlari m
+                    LEFT JOIN MuayeneDegerlendirme md ON m.Id = md.RandevuId
+                    LEFT JOIN Poliklinikler pol on pol.PolNo=m.PolNo
+                    left join Doktorlar d on d.doktorNo=m.DoktorNo
+                    WHERE m.ProtocolNo = @protokol
+                      AND md.Id IS NULL
+                      AND m.BitisSaati IS NOT NULL
+                      AND m.MuayeneTarihi >= DATEADD(DAY, -4, CAST(GETDATE() AS date))
+                      AND m.MuayeneTarihi <  DATEADD(DAY,  1, CAST(GETDATE() AS date))
+                    ORDER BY m.MuayeneTarihi DESC
+            ",sqlParams).ToListAsync();
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex);
+                return null;
+            }
+        }
+
+        public async Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleriniGetir(int protokol)
+        {
+            return await (
+                from md in _repositoryContext.MuayeneDegerlendirme.AsNoTracking()
+                join m in _repositoryContext.MuayeneKaydis on md.RandevuId equals m.Id
+                join pol in _repositoryContext.Polikliniks on m.PolNo equals pol.PolNo into polGrup
+                from pol in polGrup.DefaultIfEmpty()
+                join d in _repositoryContext.Doctors on m.DoktorNo equals d.doktorNo into doktorGrup
+                from d in doktorGrup.DefaultIfEmpty()
+                where md.HastaId == protokol
+                orderby m.MuayeneTarihi descending, md.Id descending
+                select new MuayeneDegerlendirmeListeDTO
+                {
+                    Id = md.Id,
+                    MuayeneId = m.Id,
+                    PolAdi = pol != null ? pol.Name : null,
+                    Doktor = d != null ? d.DoktorAd : null,
+                    MuayeneTarihi = m.MuayeneTarihi,
+                    Puan = md.Puan,
+                    Yorum = md.Yorum,
+                    Anonim = md.Anonim,
+                    OlusturmaTarihi = md.OlusturmaTarihi,
+                    GuncellemeTarihi = md.GuncellemeTarihi
+                }).ToListAsync();
+        }
+
+        public async Task<MuayeneDegerlendirme?> GetMuayeneDegerlendirmeById(int id)
+        {
+            return await _repositoryContext.MuayeneDegerlendirme.SingleOrDefaultAsync(md => md.Id == id);
+        }
     }
 
 }

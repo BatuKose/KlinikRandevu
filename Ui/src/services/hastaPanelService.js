@@ -16,4 +16,9 @@ export const hastaPanelService = {
   muayeneDetayGetir: (muayeneId) => api.get(`${TABAN}/muayene/${muayeneId}`),
   odemeYap: (muayeneId) => api.post(`${TABAN}/muayene/${muayeneId}/odeme`),
   taahutnamelerimGetir: () => api.get(`${TABAN}/taahutnamelerim`),
+  degerlendirilecekMuayenelerGetir: () => api.get(`${TABAN}/degerlendirilecek-muayeneler`),
+  muayeneDegerlendir: (dto) => api.post(`${TABAN}/muayene-degerlendirme`, dto),
+  degerlendirmelerimGetir: () => api.get(`${TABAN}/degerlendirmelerim`),
+  muayeneDegerlendirmeGuncelle: (degerlendirmeId, dto) =>
+    api.put(`${TABAN}/muayene-degerlendirme/${degerlendirmeId}`, dto),
 };

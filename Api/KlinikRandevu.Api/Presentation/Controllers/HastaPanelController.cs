@@ -1,5 +1,6 @@
 using Entities.Data_Transfer_Objects.HastaPanel;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Data_Transfer_Objects.Parametre;
 using Entities.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -103,6 +104,34 @@ namespace Presentation.Controllers
         {
             var result = await _ServiceManager.HastaPanelService.TaahutnamelerimGetirAsync();
             return Ok(ApiResponse<List<HastaTaahütnameListeDTO>>.SuccessResponse(result));
+        }
+
+        [HttpGet("degerlendirilecek-muayeneler")]
+        public async Task<IActionResult> DegerlendirilecekMuayenelerGetir()
+        {
+            var result = await _ServiceManager.HastaPanelService.DegerlendirilecekMuayenelerGetirAsync();
+            return Ok(ApiResponse<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO>>.SuccessResponse(result));
+        }
+
+        [HttpPost("muayene-degerlendirme")]
+        public async Task<IActionResult> MuayeneDegerlendir([FromBody] MuayeneDegerlendirmeEkleDTO model)
+        {
+            await _ServiceManager.HastaPanelService.MuayeneDegerlendirAsync(model);
+            return Ok(ApiResponse<object?>.SuccessResponse(null, "Değerlendirmeniz için teşekkür ederiz"));
+        }
+
+        [HttpGet("degerlendirmelerim")]
+        public async Task<IActionResult> DegerlendirmelerimGetir()
+        {
+            var result = await _ServiceManager.HastaPanelService.DegerlendirmelerimGetirAsync();
+            return Ok(ApiResponse<List<MuayeneDegerlendirmeListeDTO>>.SuccessResponse(result));
+        }
+
+        [HttpPut("muayene-degerlendirme/{degerlendirmeId:int}")]
+        public async Task<IActionResult> MuayeneDegerlendirmeGuncelle([FromRoute] int degerlendirmeId, [FromBody] MuayeneDegerlendirmeGuncelleDTO model)
+        {
+            await _ServiceManager.HastaPanelService.MuayeneDegerlendirmeGuncelleAsync(degerlendirmeId, model);
+            return Ok(ApiResponse<object?>.SuccessResponse(null, "Değerlendirmeniz güncellendi"));
         }
     }
 }

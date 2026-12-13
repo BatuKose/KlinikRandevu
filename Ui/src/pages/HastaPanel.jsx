@@ -11,6 +11,7 @@ import HastaRandevularim from '../components/hastaPanel/HastaRandevularim';
 import HastaMuayeneler from '../components/hastaPanel/HastaMuayeneler';
 import KlinikKaydiFormu from '../components/hastaPanel/KlinikKaydiFormu';
 import HastaDegerlendirmeler from '../components/hastaPanel/HastaDegerlendirmeler';
+import DoktorPuanlari from '../components/doktorPuanlari/DoktorPuanlari';
 import { paraFormat, saatFormat, tarihFormat, yaklasanMi } from '../components/hastaPanel/hastaPanelYardimci';
 import './HastaPanel.css';
 
@@ -19,6 +20,7 @@ const SEKMELER = [
   { deger: 'randevuAl', etiket: 'Randevu Al', ikon: 'takvimArti' },
   { deger: 'muayeneler', etiket: 'Muayene ve Ödemeler', ikon: 'dosya' },
   { deger: 'degerlendirme', etiket: 'Muayene Değerlendirme', ikon: 'yildiz' },
+  { deger: 'doktorPuanlari', etiket: 'Doktor Puanları', ikon: 'stetoskop' },
 ];
 
 function veriAl(sonuc) {
@@ -190,6 +192,13 @@ export default function HastaPanel() {
                 )}
                 {sekme === 'degerlendirme' && (
                   <HastaDegerlendirmeler onBasari={degerlendirmeBasarili} onHata={degerlendirmeHatasi} />
+                )}
+                {sekme === 'doktorPuanlari' && (
+                  <DoktorPuanlari
+                    listeGetir={hastaPanelService.doktorPuanlariGetir}
+                    detayGetir={hastaPanelService.doktorDegerlendirmeDetayGetir}
+                    onHata={degerlendirmeHatasi}
+                  />
                 )}
               </>
             )}

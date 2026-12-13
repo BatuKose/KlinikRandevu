@@ -1,6 +1,7 @@
 import UzmanlikBazliHastaGelisleri from './raporlar/UzmanlikBazliHastaGelisleri';
 import TeshisRaporu from './raporlar/TeshisRaporu';
 import RandevuyaGelmemeNedenleri from './raporlar/RandevuyaGelmemeNedenleri';
+import DoktorDegerlendirmeleri from './raporlar/DoktorDegerlendirmeleri';
 
 // Raporlama ekranındaki tüm raporlar buradan beslenir. Yeni rapor eklemek için:
 // 1) components/raporlama/raporlar altına bileşenini yaz (kendi filtreleri + grafiği),
@@ -29,6 +30,14 @@ export const RAPORLAR = [
     kategori: 'Randevu',
     ikon: 'takvim',
     bilesen: RandevuyaGelmemeNedenleri,
+  },
+  {
+    id: 'doktor-degerlendirmeleri',
+    baslik: 'Doktor Değerlendirmeleri',
+    aciklama: 'Hasta puanlarına göre doktor sıralaması, puan dağılımı ve yorumlar',
+    kategori: 'Hasta Memnuniyeti',
+    ikon: 'yildiz',
+    bilesen: DoktorDegerlendirmeleri,
   },
 ];
 

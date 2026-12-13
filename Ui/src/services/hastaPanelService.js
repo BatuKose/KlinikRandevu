@@ -21,4 +21,7 @@ export const hastaPanelService = {
   degerlendirmelerimGetir: () => api.get(`${TABAN}/degerlendirmelerim`),
   muayeneDegerlendirmeGuncelle: (degerlendirmeId, dto) =>
     api.put(`${TABAN}/muayene-degerlendirme/${degerlendirmeId}`, dto),
+  doktorPuanlariGetir: () => api.get(`${TABAN}/HastaMuayeneDegerlendirmeList`),
+  doktorDegerlendirmeDetayGetir: (doktorNo) =>
+    api.get(`${TABAN}/HastaMuayeneDegerlendirmeDetayList`, { params: { doktorNo } }),
 };

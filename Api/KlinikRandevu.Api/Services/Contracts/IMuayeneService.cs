@@ -58,5 +58,7 @@ namespace Services.Contracts
         Task<List<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>> HastaninDegerlendircekMuayeneleri(int protokolNo);
         Task<List<MuayeneDegerlendirmeListeDTO>> HastaninMuayeneDegerlendirmeleri(int protokolNo);
         Task MuayeneDegerlendirmeGuncelle(int hastaProtokol, int degerlendirmeId, MuayeneDegerlendirmeGuncelleDTO model);
+        Task<List<DegerlendirilmisDoktorlarList>> DegerlendirilmisDoktorlarListServisAsync();
+        Task<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>> DegerlendirilmisMuayeneKayitlariDetayListAsync(int doktorno, bool hastaAdiniKisalt);
     }
 }

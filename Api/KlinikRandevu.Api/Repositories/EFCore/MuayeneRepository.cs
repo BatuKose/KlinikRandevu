@@ -1311,9 +1311,9 @@ namespace Repositories.EFCore
          try
             {
                 var sqlParams = new[]
-         {
-                new SqlParameter("@protokol", SqlDbType.Int) { Value = protokol }
-            };
+                {
+                    new SqlParameter("@protokol", SqlDbType.Int) { Value = protokol }
+                };
                 return await _repositoryContext.Database.SqlQueryRaw<MuayeneDegerlendirilmesiYapilacaklariGetirDTO?>(@"
                 SELECT 
                     m.Id as id,pol.Name as poladi, CAST(m.MuayeneTarihi AS date) as muayenetarihi,d.DoktorAd as doktor
@@ -1365,6 +1365,48 @@ namespace Repositories.EFCore
         public async Task<MuayeneDegerlendirme?> GetMuayeneDegerlendirmeById(int id)
         {
             return await _repositoryContext.MuayeneDegerlendirme.SingleOrDefaultAsync(md => md.Id == id);
+        }
+        public async Task<List<DegerlendirilmisDoktorlarList>> DegerlendirilmisDoktorlarListAsync()
+        {
+            return await _repositoryContext.Database.SqlQueryRaw<DegerlendirilmisDoktorlarList>(@"
+            
+            SELECT 
+                md.DoktorId              AS doktorno,
+                d.DoktorAd               AS doktor,
+                COUNT(*)                 AS degerlendirmeSayisi,
+                CAST(AVG(CAST(md.Puan AS DECIMAL(10,2))) AS DECIMAL(10,2)) AS ortalamaPuan
+            FROM MuayeneDegerlendirme md
+            INNER JOIN Doktorlar d ON d.doktorNo = md.DoktorId
+            WHERE d.isActive=1
+            GROUP BY md.DoktorId, d.DoktorAd
+            ORDER BY ortalamaPuan DESC
+        ").ToListAsync();
+        }
+        public async Task<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>> DegerlendirilmisMuayeneKayitlariDetayListAsync(int doktorno, bool hastaAdiniKisalt)
+        {
+            var sqlParams = new[]
+            {
+                new SqlParameter("@doktorno", SqlDbType.Int) { Value = doktorno },
+                new SqlParameter("@kisalt", SqlDbType.Bit) { Value = hastaAdiniKisalt }
+            };
+
+            return await _repositoryContext.Database.SqlQueryRaw<DegerlendirilmisMuayeneKayitlariDetayListDTO>(@"
+            SELECT 
+                md.DoktorId  AS doktorno,
+                d.DoktorAd   AS doktor,
+                md.Puan      AS puan,
+                md.Yorum,
+                CAST(md.OlusturmaTarihi AS date) AS degerlendirmetarihi,
+                CASE 
+                    WHEN md.Anonim = 1 THEN 'Anonim Hasta'
+                    WHEN @kisalt = 1 THEN CONCAT(p.Name, ' ', LEFT(p.Surname, 1), '.')
+                    ELSE CONCAT(p.Name, ' ', p.Surname)
+                END AS hasta
+            FROM MuayeneDegerlendirme md
+            INNER JOIN Doktorlar d ON d.doktorNo = md.DoktorId
+            INNER JOIN Patients p  ON p.Protocol = md.HastaId
+            WHERE d.isActive = 1 AND d.doktorNo = @doktorno
+            ORDER BY md.OlusturmaTarihi DESC", sqlParams).ToListAsync();
         }
     }
 

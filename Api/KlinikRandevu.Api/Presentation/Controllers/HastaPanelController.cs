@@ -133,5 +133,17 @@ namespace Presentation.Controllers
             await _ServiceManager.HastaPanelService.MuayeneDegerlendirmeGuncelleAsync(degerlendirmeId, model);
             return Ok(ApiResponse<object?>.SuccessResponse(null, "Değerlendirmeniz güncellendi"));
         }
+        [HttpGet("HastaMuayeneDegerlendirmeList")]
+        public async Task<IActionResult> HastaMuayeneDegerlendirilmisDoktorlarListAsync()
+        {
+            var result = await _ServiceManager.MuayeneService.DegerlendirilmisDoktorlarListServisAsync();
+            return Ok(ApiResponse<List<DegerlendirilmisDoktorlarList>>.SuccessResponse(result));
+        }
+        [HttpGet("HastaMuayeneDegerlendirmeDetayList")]
+        public async Task<IActionResult> HastaDegerlendirilmisDoktorlarDetayList([FromQuery] int doktorNo)
+        {
+            var result = await _ServiceManager.MuayeneService.DegerlendirilmisMuayeneKayitlariDetayListAsync(doktorNo, true);
+            return Ok(ApiResponse<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>>.SuccessResponse(result));
+        }
     }
 }

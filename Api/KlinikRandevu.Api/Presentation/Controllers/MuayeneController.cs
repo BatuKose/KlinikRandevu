@@ -1,5 +1,6 @@
 ﻿using Entities.Constants;
 using Entities.Data_Transfer_Objects.Muayene;
+using Entities.Data_Transfer_Objects.MuayeneDegerlendirme;
 using Entities.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -291,6 +292,18 @@ namespace Presentation.Controllers
         {
             _ServiceManager.MuayeneService.RandevuyaGelmediIsaretle(randevuId);
             return NoContent();
+        }
+        [HttpGet("PersonelMuayeneDegerlendirmeList")]
+        public async Task<IActionResult>PersonelMuayeneDegerlendirilmisDoktorlarListAsync()
+        {
+            var result = await _ServiceManager.MuayeneService.DegerlendirilmisDoktorlarListServisAsync();
+            return Ok(ApiResponse<List<DegerlendirilmisDoktorlarList>>.SuccessResponse(result));
+        }
+        [HttpGet("PersonelMuayeneDegerlendirmeDetayList")]
+        public async Task<IActionResult> PesonelDegerlendirilmisDoktorlarDetayList([FromQuery] int doktorNo)
+        {
+            var result = await _ServiceManager.MuayeneService.DegerlendirilmisMuayeneKayitlariDetayListAsync(doktorNo, false);
+            return Ok(ApiResponse<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>>.SuccessResponse(result));
         }
     }
 }

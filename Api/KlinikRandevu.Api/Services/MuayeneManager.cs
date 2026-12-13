@@ -1768,5 +1768,14 @@ namespace Services
 
             return temizYorum;
         }
+        public async Task<List<DegerlendirilmisDoktorlarList>> DegerlendirilmisDoktorlarListServisAsync()
+        {
+            return await _repositoryManager.Muayene.DegerlendirilmisDoktorlarListAsync() ?? new List<DegerlendirilmisDoktorlarList>();
+        }
+        public async Task<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>> DegerlendirilmisMuayeneKayitlariDetayListAsync(int doktorno, bool hastaAdiniKisalt)
+        {
+            return await _repositoryManager.Muayene.DegerlendirilmisMuayeneKayitlariDetayListAsync(doktorno, hastaAdiniKisalt)
+                ?? new List<DegerlendirilmisMuayeneKayitlariDetayListDTO>();
+        }
     }
 }

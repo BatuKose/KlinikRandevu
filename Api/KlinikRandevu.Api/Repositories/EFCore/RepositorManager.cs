@@ -21,6 +21,7 @@ namespace Repositories.EFCore
         private readonly Lazy<ITatilRepository> _tatilRepository;
         private readonly Lazy<IIcdApiRepository> _IcdApiRepository;
         private readonly Lazy<IRaporlamaRepository> _raporlamaRepository;
+        private readonly Lazy<AiRepository> _AiRepository;
         public RepositoryManager(RepositoryContext repositoryContext)
         {
             _repositoryContext = repositoryContext;
@@ -39,6 +40,7 @@ namespace Repositories.EFCore
             _tatilRepository = new Lazy<ITatilRepository>(() => new TatilRepository(_repositoryContext));
             _IcdApiRepository= new Lazy<IIcdApiRepository>(() => new IcdApiRepository(_repositoryContext));
             _raporlamaRepository= new Lazy<IRaporlamaRepository>(() => new RaporlamaRepository(_repositoryContext));
+            _AiRepository= new Lazy<AiRepository>(()=> new AiRepository(_repositoryContext));
         }
 
         public IPatientRepository Patient => _patientRepository.Value;
@@ -79,5 +81,6 @@ namespace Repositories.EFCore
         public ITatilRepository TatilRepository => _tatilRepository.Value;
         public IIcdApiRepository IcdApiRepository=>_IcdApiRepository.Value;
         public IRaporlamaRepository RaporlamaRepository=> _raporlamaRepository.Value;
+        public IAiRepository AiRepository=>_AiRepository.Value;
     }
 }

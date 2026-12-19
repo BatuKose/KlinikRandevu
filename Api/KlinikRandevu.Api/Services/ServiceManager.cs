@@ -23,6 +23,8 @@ namespace Services
         private readonly Lazy<IJobService> _jobService;
         private readonly Lazy<IRaporlamaService> _raporlamaService;
         private readonly Lazy<IHastaPanelService> _hastaPanelService;
+        private readonly Lazy<AiService> _aiService;
+
         public ServiceManager(
             IRepositoryManager repositoryManager,
             IMemoryCache cache,
@@ -58,6 +60,7 @@ namespace Services
             _raporlamaService= new Lazy<IRaporlamaService>(()=>new RaporlamaManager(repositoryManager, cache, RaporlamaLogger));
             _hastaPanelService = new Lazy<IHastaPanelService>(() =>
                 new HastaPanelManager(repositoryManager, _MuayeneService.Value, _sistemParametreService.Value, _patientService.Value, httpContextAccessor));
+            _aiService= new Lazy<AiService>(()=>new AiManager(repositoryManager, httpClientFactory));
         }
         public IPatientService PatientService => _patientService.Value;
         public IMuayeneService MuayeneService => _MuayeneService.Value;
@@ -72,5 +75,6 @@ namespace Services
         public IJobService jobService => _jobService.Value;     
         public IRaporlamaService RaporlamaService => _raporlamaService.Value;
         public IHastaPanelService HastaPanelService => _hastaPanelService.Value;
+        public AiService AiService => _aiService.Value;
     }
 }

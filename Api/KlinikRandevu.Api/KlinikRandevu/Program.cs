@@ -28,7 +28,11 @@ builder.Services.ConfigureRateLimiter();
 builder.Services.ConfigureJWTToken(builder.Configuration);
 builder.Services.ConfigureHangfire(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
-
+builder.Services.AddHttpClient("Groq", c =>
+{
+    c.BaseAddress = new Uri("https://api.groq.com/openai/v1/");   
+    c.Timeout = TimeSpan.FromSeconds(20);
+});
 builder.AddSerilogLogging();
 
 var app = builder.Build();

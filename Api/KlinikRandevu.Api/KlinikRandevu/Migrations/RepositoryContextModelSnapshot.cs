@@ -326,6 +326,26 @@ namespace KlinikRandevu.Migrations
                     b.ToTable("EmailConfig");
                 });
 
+            modelBuilder.Entity("Entities.Models.GrogAiConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("grogAiConfig");
+                });
+
             modelBuilder.Entity("Entities.Models.HastaYesilListe", b =>
                 {
                     b.Property<int>("Id")
@@ -529,7 +549,7 @@ namespace KlinikRandevu.Migrations
                             Address = "BURSA, Türkiye",
                             BirthDate = new DateTime(2001, 2, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BloodType = 6,
-                            CreatedAt = new DateTime(2026, 12, 12, 23, 50, 17, 621, DateTimeKind.Local).AddTicks(7385),
+                            CreatedAt = new DateTime(2026, 12, 19, 20, 24, 20, 506, DateTimeKind.Local).AddTicks(3054),
                             Gender = 2,
                             IsActive = true,
                             Name = "BATUHAN",
@@ -842,7 +862,7 @@ namespace KlinikRandevu.Migrations
                             Aciklama = "D1: Aktif mi (EVET/HAYIR), D2: Hata mesajı",
                             Aktif = true,
                             Deger1 = "EVET",
-                            OlusturmaTarihi = new DateTime(2026, 12, 12, 23, 50, 17, 625, DateTimeKind.Local).AddTicks(3083),
+                            OlusturmaTarihi = new DateTime(2026, 12, 19, 20, 24, 20, 507, DateTimeKind.Local).AddTicks(4042),
                             ParametreAdi = "KADIN_DOGUM_ERKEK_YASAKLA"
                         },
                         new
@@ -853,7 +873,7 @@ namespace KlinikRandevu.Migrations
                             Deger1 = "EVET",
                             Deger2 = "0",
                             Deger3 = "16",
-                            OlusturmaTarihi = new DateTime(2026, 12, 12, 23, 50, 17, 625, DateTimeKind.Local).AddTicks(3106),
+                            OlusturmaTarihi = new DateTime(2026, 12, 19, 20, 24, 20, 507, DateTimeKind.Local).AddTicks(4064),
                             ParametreAdi = "PEDIATRI_YAS_LIMITI"
                         });
                 });

@@ -19,6 +19,7 @@ namespace Repositories.Contracts
         ITatilRepository TatilRepository { get; }
         IIcdApiRepository IcdApiRepository { get; }
         IRaporlamaRepository RaporlamaRepository { get; }
+        IAiRepository AiRepository { get; }
 
     }
 }

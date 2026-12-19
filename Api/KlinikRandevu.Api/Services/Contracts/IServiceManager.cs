@@ -21,5 +21,6 @@ namespace Services.Contracts
         IJobService jobService { get; }
         IRaporlamaService RaporlamaService { get; }
         IHastaPanelService HastaPanelService { get; }
+        AiService AiService { get; }
     }
 }

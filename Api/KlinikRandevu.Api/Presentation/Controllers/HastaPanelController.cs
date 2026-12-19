@@ -145,5 +145,11 @@ namespace Presentation.Controllers
             var result = await _ServiceManager.MuayeneService.DegerlendirilmisMuayeneKayitlariDetayListAsync(doktorNo, true);
             return Ok(ApiResponse<List<DegerlendirilmisMuayeneKayitlariDetayListDTO>>.SuccessResponse(result));
         }
+        [HttpPost("ai/grog/sor")]
+        public async Task <IActionResult>HastaGrogSoruSorAsync(string soru)
+        {
+            var result = await _ServiceManager.AiService.GrogSoruSor(soru);
+            return Ok(ApiResponse<string>.SuccessResponse(result));
+        }
     }
 }

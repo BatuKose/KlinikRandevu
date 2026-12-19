@@ -148,7 +148,7 @@ namespace Presentation.Controllers
         [HttpPost("ai/grog/sor")]
         public async Task <IActionResult>HastaGrogSoruSorAsync(string soru)
         {
-            var result = await _ServiceManager.AiService.GrogSoruSor(soru);
+            var result = await _ServiceManager.AiService.AiYonlendrime(soru);
             return Ok(ApiResponse<string>.SuccessResponse(result));
         }
     }

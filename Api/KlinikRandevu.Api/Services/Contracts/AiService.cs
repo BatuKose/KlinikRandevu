@@ -8,6 +8,6 @@ namespace Services.Contracts
 {
     public interface AiService
     {
-        Task<string> GrogSoruSor(string soru);
+        Task<string> AiYonlendrime(string mesaj);
     }
 }

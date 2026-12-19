@@ -1,5 +1,6 @@
 ﻿using Entities.Data_Transfer_Objects.Ai.Grog;
 using Entities.Exeptions.CustomExceptions;
+using Entities.Models;
 using Repositories.Contracts;
 using Services.Contracts;
 using System;
@@ -30,8 +31,41 @@ namespace Services
             _repositoryManager=repositoryManager;
             _httpClient=httpClient;
         }
+        private void parametreEke(string paramName)
+        {
+            var paramEkle = new SistemParametresi()
+            {
+                ParametreAdi=paramName,
+                Deger1="HAYIR",
+                Deger2=null,
+                Deger3=null,
+                Deger4=null,
+                Deger5= null,
+                Aktif=true
+            };
+            _repositoryManager.SistemParametresi.Ekle(paramEkle);
+            _repositoryManager.Save();
+        }
+        public async Task<string> AiYonlendrime(string mesaj)
+        {
+            var param = await _repositoryManager.SistemParametresi.GetirAsync("AI_ACIK_MI");
+            if (param is null)
+            {
+                parametreEke("AI_ACIK_MI");
+                throw new BadRequestException("Kurumunuz yapay zeka özelliği açık değildir");
+            }
 
-        public async Task<string>GrogSoruSor(string soru)
+            if (param.Deger1?.Trim().ToUpperInvariant() != "EVET")
+                throw new BadRequestException("Kurumunuz yapay zeka özelliği açık değildir");
+
+            var saglayici = param.Deger2?.Trim().ToUpperInvariant();
+            return saglayici switch
+            {
+                "GROG" => await GrogSoruSor(mesaj),
+                _ => throw new BadRequestException("Yapay zeka sağlayıcısı tanımlı değil, AI_ACIK_MI parametresinin Deger2 alanını kontrol ediniz")
+            };
+        }
+        private async Task<string>GrogSoruSor(string soru)
         {
             if (string.IsNullOrWhiteSpace(soru) || soru.Length > 500)
                 throw new BadRequestException("Soru 1-500 karakter olmalı.");

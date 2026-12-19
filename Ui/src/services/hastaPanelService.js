@@ -24,4 +24,5 @@ export const hastaPanelService = {
   doktorPuanlariGetir: () => api.get(`${TABAN}/HastaMuayeneDegerlendirmeList`),
   doktorDegerlendirmeDetayGetir: (doktorNo) =>
     api.get(`${TABAN}/HastaMuayeneDegerlendirmeDetayList`, { params: { doktorNo } }),
+  aiSoruSor: (soru) => api.post(`${TABAN}/ai/grog/sor`, null, { params: { soru } }),
 };

@@ -14,7 +14,7 @@ namespace Services.Contracts
         Task<List<HastaPanelRandevuDTO>> RandevularimGetirAsync();
         Task RandevuAlAsync(HastaPanelRandevuAlDTO model);
         Task<List<RandevuIptalNedeniListeDTO>> IptalNedenleriGetirAsync();
-        Task RandevuIptalAsync(int randevuId, HastaPanelRandevuIptalDTO model);
+        Task RandevuIptalAsync(int randevuId, HastaPanelRandevuIptalDTO model,bool personelMi);
         Task<List<HastaPanelMuayeneDTO>> MuayenelerimGetirAsync();
         Task<HastaPanelMuayeneDetayDTO> MuayeneDetayGetirAsync(int muayeneId);
         Task<double> OdemeYapAsync(int muayeneId);

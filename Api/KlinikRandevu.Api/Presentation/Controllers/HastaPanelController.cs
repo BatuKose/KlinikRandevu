@@ -74,7 +74,8 @@ namespace Presentation.Controllers
         [HttpPatch("randevu/{randevuId:int}/iptal")]
         public async Task<IActionResult> RandevuIptal([FromRoute] int randevuId, [FromBody] HastaPanelRandevuIptalDTO model)
         {
-            await _ServiceManager.HastaPanelService.RandevuIptalAsync(randevuId, model);
+            bool personelMi = User.IsInRole("Personel");
+            await _ServiceManager.HastaPanelService.RandevuIptalAsync(randevuId, model,personelMi);
             return NoContent();
         }
 

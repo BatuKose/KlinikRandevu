@@ -33,7 +33,21 @@ namespace Services
             _patientService = patientService;
             _httpContextAccessor = httpContextAccessor;
         }
-
+        private void parametreEke(string paramName)
+        {
+            var paramEkle = new SistemParametresi()
+            {
+                ParametreAdi=paramName,
+                Deger1="HAYIR",
+                Deger2=null,
+                Deger3=null,
+                Deger4=null,
+                Deger5= null,
+                Aktif=true
+            };
+            _repositoryManager.SistemParametresi.Ekle(paramEkle);
+            _repositoryManager.Save();
+        }
         public async Task<HastaPanelProfilDTO> ProfilGetirAsync()
         {
             var (kullanici, hasta) = await OturumGetir();
@@ -178,7 +192,7 @@ namespace Services
             return await _sistemParametreService.RandevuIptalNedenleriListeleAsync(true);
         }
 
-        public async Task RandevuIptalAsync(int randevuId, HastaPanelRandevuIptalDTO model)
+        public async Task RandevuIptalAsync(int randevuId, HastaPanelRandevuIptalDTO model,bool personelMi)
         {
             if (model is null) throw new BadRequestException("İptal bilgileri boş olamaz");
             var hasta = await HastaGetir();
@@ -187,7 +201,24 @@ namespace Services
                 throw new NotFoundException("Randevu bulunamadı");
             if (randevu.RandevuTarihi <= DateTime.Now)
                 throw new BadRequestException("Saati geçmiş randevu iptal edilemez");
-
+            var hastaRandevuIpralKontrolParametre = await _repositoryManager.SistemParametresi.GetirAsync("HASTALAR_ICIN_RANDEVUYU_BELIRLI_SURE_KALA_IPTAL_ETME");
+            if(hastaRandevuIpralKontrolParametre is null)
+            {
+                parametreEke("HASTALAR_ICIN_RANDEVUYU_BELIRLI_SURE_KALA_IPTAL_ETME");
+            }
+            var RandevuIptalKontrolParametreD1 = hastaRandevuIpralKontrolParametre?.Deger1?.ToUpper() ?? "HAYIR";
+            if(RandevuIptalKontrolParametreD1=="EVET")
+            {
+                TimeSpan kalanSure = randevu.RandevuTarihi - DateTime.Now;
+                if(!int.TryParse(hastaRandevuIpralKontrolParametre?.Deger2, out int saatSiniri)||saatSiniri<=0)
+                {
+                    saatSiniri=2;
+                }
+                if (!personelMi && kalanSure < TimeSpan.FromHours(saatSiniri))
+                {
+                    throw new BadRequestException($"Randevuya {saatSiniri} saatten az kaldığı için online iptal edilemez, lütfen kliniği arayın.");
+                }
+            }
             var aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
             await _muayeneService.RandevuIptalAsync(randevuId, model.IptalNedeniId, aciklama);
         }

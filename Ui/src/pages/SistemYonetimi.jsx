@@ -13,6 +13,22 @@ import HastaKullanicilar from '../components/sistemYonetimi/HastaKullanicilar';
 import './SistemYonetimi.css';
 import Bildirim from '../components/bildirim/Bildirim';
 
+const ANA_SEKMELER = [
+  { anahtar: 'parametreler', baslik: 'Parametreler' },
+  { anahtar: 'sistemYonetimi', baslik: 'Sistem Yönetimi' },
+  { anahtar: 'loglar', baslik: 'Loglar' },
+];
+
+const ALT_SEKMELER = [
+  { anahtar: 'kullanici', baslik: 'Personel Kullanıcıları', bilesen: Kullanicilar },
+  { anahtar: 'hastaKullanici', baslik: 'Hasta Kullanıcıları', bilesen: HastaKullanicilar },
+  { anahtar: 'doktor', baslik: 'Doktor Ekle', bilesen: DoktorEkle },
+  { anahtar: 'servis', baslik: 'Servis Ekle', bilesen: ServisEkle },
+  { anahtar: 'sms', baslik: 'SMS Ayarları', bilesen: SmsAyarlari },
+  { anahtar: 'email', baslik: 'E-posta Ayarları', bilesen: EmailAyarlari },
+  { anahtar: 'iptalNedenleri', baslik: 'İptal Nedenleri', bilesen: RandevuIptalNedenleri },
+];
+
 const BOSH_PARAMETRE = {
   parametreAdi: '',
   deger1: '',
@@ -112,6 +128,9 @@ function ParametreModal({ parametre, onKaydet, onKapat }) {
 
 export default function SistemYonetimi() {
   const [aktifTab, setAktifTab] = useState('parametreler');
+  const [altSekme, setAltSekme] = useState(ALT_SEKMELER[0].anahtar);
+  const aktifAltSekme = ALT_SEKMELER.find((s) => s.anahtar === altSekme) ?? ALT_SEKMELER[0];
+  const AktifAltBilesen = aktifAltSekme.bilesen;
   const [parametreler, setParametreler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [hata, setHata] = useState('');
@@ -190,60 +209,15 @@ export default function SistemYonetimi() {
       </div>
 
       <div className="tab-bar">
-        <button
-          className={`tab-btn ${aktifTab === 'parametreler' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('parametreler')}
-        >
-          Parametreler
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'kullanici' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('kullanici')}
-        >
-          Personel Kullanıcıları
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'hastaKullanici' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('hastaKullanici')}
-        >
-          Hasta Kullanıcıları
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'doktor' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('doktor')}
-        >
-          Doktor Ekle
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'servis' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('servis')}
-        >
-          Servis Ekle
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'sms' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('sms')}
-        >
-          SMS Ayarları
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'email' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('email')}
-        >
-          Email Ayarları
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'iptalNedenleri' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('iptalNedenleri')}
-        >
-          İptal Nedenleri
-        </button>
-        <button
-          className={`tab-btn ${aktifTab === 'loglar' ? 'aktif' : ''}`}
-          onClick={() => setAktifTab('loglar')}
-        >
-          Loglar
-        </button>
+        {ANA_SEKMELER.map((s) => (
+          <button
+            key={s.anahtar}
+            className={`tab-btn ${aktifTab === s.anahtar ? 'aktif' : ''}`}
+            onClick={() => setAktifTab(s.anahtar)}
+          >
+            {s.baslik}
+          </button>
+        ))}
         <a
           className="tab-btn tab-link"
           href={`${baseURL}/hangfire/recurring`}
@@ -326,45 +300,23 @@ export default function SistemYonetimi() {
         </div>
       )}
 
-      {aktifTab === 'kullanici' && (
+      {aktifTab === 'sistemYonetimi' && (
         <div className="icerik">
-          <Kullanicilar />
-        </div>
-      )}
-
-      {aktifTab === 'hastaKullanici' && (
-        <div className="icerik">
-          <HastaKullanicilar />
-        </div>
-      )}
-
-      {aktifTab === 'doktor' && (
-        <div className="icerik">
-          <DoktorEkle />
-        </div>
-      )}
-
-      {aktifTab === 'servis' && (
-        <div className="icerik">
-          <ServisEkle />
-        </div>
-      )}
-
-      {aktifTab === 'sms' && (
-        <div className="icerik">
-          <SmsAyarlari />
-        </div>
-      )}
-
-      {aktifTab === 'email' && (
-        <div className="icerik">
-          <EmailAyarlari />
-        </div>
-      )}
-
-      {aktifTab === 'iptalNedenleri' && (
-        <div className="icerik">
-          <RandevuIptalNedenleri />
+          <div className="ui-segment sy-alt-menu" role="tablist">
+            {ALT_SEKMELER.map((s) => (
+              <button
+                key={s.anahtar}
+                type="button"
+                role="tab"
+                aria-selected={aktifAltSekme.anahtar === s.anahtar}
+                className={aktifAltSekme.anahtar === s.anahtar ? 'ui-segment-aktif' : ''}
+                onClick={() => setAltSekme(s.anahtar)}
+              >
+                {s.baslik}
+              </button>
+            ))}
+          </div>
+          <AktifAltBilesen key={aktifAltSekme.anahtar} />
         </div>
       )}
 

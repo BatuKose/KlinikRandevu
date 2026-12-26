@@ -17,6 +17,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.RateLimiting;
 using Hangfire;
+using KlinikRandevu.Hubs;
 
 namespace KlinikRandevu.Extensions
 {
@@ -42,6 +43,17 @@ namespace KlinikRandevu.Extensions
             services.AddScoped<ITwilioSmsManager, TwilioSmsManager>(); 
             services.AddScoped<IJobService, JobManger>();
             services.AddHttpClient();
+        }
+
+        public static void ConfigureHastaCagri(this IServiceCollection services)
+        {
+            services.AddSignalR();
+            services.AddSingleton<ICagriYayinci, CagriYayinci>();
+        }
+
+        public static void MapHastaCagriHub(this WebApplication app)
+        {
+            app.MapHub<CagriHub>(CagriHub.Yol);
         }
 
         public static void UseGlobalExceptionMiddleware(this IApplicationBuilder app)

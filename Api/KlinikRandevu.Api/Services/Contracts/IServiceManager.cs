@@ -22,5 +22,6 @@ namespace Services.Contracts
         IRaporlamaService RaporlamaService { get; }
         IHastaPanelService HastaPanelService { get; }
         AiService AiService { get; }
+        IHastaCagriService HastaCagriService { get; }
     }
 }

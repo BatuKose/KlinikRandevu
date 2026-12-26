@@ -20,6 +20,7 @@ namespace Repositories.Contracts
         IIcdApiRepository IcdApiRepository { get; }
         IRaporlamaRepository RaporlamaRepository { get; }
         IAiRepository AiRepository { get; }
+        IHastaCagriRepository HastaCagri { get; }
 
     }
 }

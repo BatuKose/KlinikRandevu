@@ -2,6 +2,7 @@ import UzmanlikBazliHastaGelisleri from './raporlar/UzmanlikBazliHastaGelisleri'
 import TeshisRaporu from './raporlar/TeshisRaporu';
 import RandevuyaGelmemeNedenleri from './raporlar/RandevuyaGelmemeNedenleri';
 import DoktorDegerlendirmeleri from './raporlar/DoktorDegerlendirmeleri';
+import HastaCagriRaporu from './raporlar/HastaCagriRaporu';
 
 // Raporlama ekranındaki tüm raporlar buradan beslenir. Yeni rapor eklemek için:
 // 1) components/raporlama/raporlar altına bileşenini yaz (kendi filtreleri + grafiği),
@@ -38,6 +39,14 @@ export const RAPORLAR = [
     kategori: 'Hasta Memnuniyeti',
     ikon: 'yildiz',
     bilesen: DoktorDegerlendirmeleri,
+  },
+  {
+    id: 'hasta-cagri-raporu',
+    baslik: 'Hasta Çağrı Raporu',
+    aciklama: 'Polikliniklere göre çağrı, tekrar çağrı ve çağrıya gelmeyen hasta sayıları',
+    kategori: 'Hasta & Muayene',
+    ikon: 'gonder',
+    bilesen: HastaCagriRaporu,
   },
 ];
 

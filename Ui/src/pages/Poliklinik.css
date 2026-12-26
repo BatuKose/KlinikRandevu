@@ -97,7 +97,7 @@
   pointer-events: none;
 }
 
-.ui-tablo-tiklanabilir:hover .ui-btn:not(.ui-btn-birincil):not(.pk-gelmedi-btn) {
+.ui-tablo-tiklanabilir:hover .ui-btn:not(.ui-btn-birincil):not(.pk-gelmedi-btn):not(.pk-cagir-btn) {
   border-color: var(--renk-birincil);
   color: var(--renk-birincil);
 }
@@ -111,8 +111,14 @@
 }
 
 /* Satır tıklanabilir olsa da gelmedi butonu kendi tıklamasını alır. */
-.ui-tablo-tiklanabilir .pk-gelmedi-btn {
+.ui-tablo-tiklanabilir .pk-gelmedi-btn,
+.ui-tablo-tiklanabilir .pk-cagir-btn {
   pointer-events: auto;
+}
+
+.pk-cagir-btn:not(.ui-btn-birincil):not(:disabled):hover {
+  border-color: var(--renk-birincil);
+  color: var(--renk-birincil);
 }
 
 .pk-gelmedi-btn:not(:disabled):hover {
@@ -617,4 +623,91 @@
   .pk-canli::before {
     animation: none;
   }
+}
+
+.pk-cagri-menu {
+  position: relative;
+}
+
+.pk-cagri-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 280px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--renk-kart);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--radius);
+  box-shadow: var(--golge-buyuk);
+}
+
+.pk-cagri-menu-baslik {
+  padding: 6px 10px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--renk-metin-ikincil);
+}
+
+.pk-cagri-menu-liste {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pk-cagri-menu-secenek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 0.85rem;
+  color: var(--renk-metin);
+  border-radius: var(--radius-kucuk);
+  cursor: pointer;
+}
+
+.pk-cagri-menu-secenek:hover {
+  background: var(--renk-birincil-acik);
+}
+
+.pk-cagri-menu-ac {
+  margin-top: 8px;
+  justify-content: center;
+}
+
+.pk-cagri-menu-not {
+  margin-top: 6px;
+  padding: 8px 10px 4px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--renk-metin-soluk);
+  border-top: 1px solid var(--renk-kenar);
+}
+
+.pk-cagri-durum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.pk-cagri-sira {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--renk-birincil-acik);
+  color: var(--renk-birincil);
+}
+
+.pk-cagri-gelmedi {
+  font-weight: 600;
+  color: var(--renk-tehlike);
 }

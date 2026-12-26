@@ -24,6 +24,7 @@ namespace Services
         private readonly Lazy<IRaporlamaService> _raporlamaService;
         private readonly Lazy<IHastaPanelService> _hastaPanelService;
         private readonly Lazy<AiService> _aiService;
+        private readonly Lazy<IHastaCagriService> _hastaCagriService;
 
         public ServiceManager(
             IRepositoryManager repositoryManager,
@@ -37,7 +38,8 @@ namespace Services
             ILogger<JobManger> jobLogger,
             ILogger<EmailManager> MailLogger,
             ILogger<RaporlamaManager> RaporlamaLogger,
-            RepositoryContext context
+            RepositoryContext context,
+            ICagriYayinci cagriYayinci
             )
         {
             _mailService = new Lazy<IEmailService>(() =>
@@ -61,6 +63,8 @@ namespace Services
             _hastaPanelService = new Lazy<IHastaPanelService>(() =>
                 new HastaPanelManager(repositoryManager, _MuayeneService.Value, _sistemParametreService.Value, _patientService.Value, httpContextAccessor));
             _aiService= new Lazy<AiService>(()=>new AiManager(repositoryManager, httpClientFactory));
+            _hastaCagriService = new Lazy<IHastaCagriService>(() =>
+                new HastaCagriManager(repositoryManager, cagriYayinci, httpContextAccessor));
         }
         public IPatientService PatientService => _patientService.Value;
         public IMuayeneService MuayeneService => _MuayeneService.Value;
@@ -76,5 +80,6 @@ namespace Services
         public IRaporlamaService RaporlamaService => _raporlamaService.Value;
         public IHastaPanelService HastaPanelService => _hastaPanelService.Value;
         public AiService AiService => _aiService.Value;
+        public IHastaCagriService HastaCagriService => _hastaCagriService.Value;
     }
 }

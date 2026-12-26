@@ -346,6 +346,55 @@ namespace KlinikRandevu.Migrations
                     b.ToTable("grogAiConfig");
                 });
 
+            modelBuilder.Entity("Entities.Models.HastaCagri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CagiranUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CagriNo")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CagrilmaZamani")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("DoktorNo")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Gelmedi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("GelmediZamani")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("KatNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MuayeneId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PolNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SiraNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CagrilmaZamani");
+
+                    b.HasIndex("MuayeneId");
+
+                    b.ToTable("HastaCagrilari", (string)null);
+                });
+
             modelBuilder.Entity("Entities.Models.HastaYesilListe", b =>
                 {
                     b.Property<int>("Id")
@@ -549,7 +598,7 @@ namespace KlinikRandevu.Migrations
                             Address = "BURSA, Türkiye",
                             BirthDate = new DateTime(2001, 2, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BloodType = 6,
-                            CreatedAt = new DateTime(2026, 12, 26, 16, 32, 39, 171, DateTimeKind.Local).AddTicks(1687),
+                            CreatedAt = new DateTime(2026, 12, 26, 17, 33, 55, 243, DateTimeKind.Local).AddTicks(9292),
                             Gender = 2,
                             IsActive = true,
                             Name = "BATUHAN",
@@ -865,7 +914,7 @@ namespace KlinikRandevu.Migrations
                             Aciklama = "D1: Aktif mi (EVET/HAYIR), D2: Hata mesajı",
                             Aktif = true,
                             Deger1 = "EVET",
-                            OlusturmaTarihi = new DateTime(2026, 12, 26, 16, 32, 39, 173, DateTimeKind.Local).AddTicks(1203),
+                            OlusturmaTarihi = new DateTime(2026, 12, 26, 17, 33, 55, 244, DateTimeKind.Local).AddTicks(8229),
                             ParametreAdi = "KADIN_DOGUM_ERKEK_YASAKLA"
                         },
                         new
@@ -876,7 +925,7 @@ namespace KlinikRandevu.Migrations
                             Deger1 = "EVET",
                             Deger2 = "0",
                             Deger3 = "16",
-                            OlusturmaTarihi = new DateTime(2026, 12, 26, 16, 32, 39, 173, DateTimeKind.Local).AddTicks(1217),
+                            OlusturmaTarihi = new DateTime(2026, 12, 26, 17, 33, 55, 244, DateTimeKind.Local).AddTicks(8236),
                             ParametreAdi = "PEDIATRI_YAS_LIMITI"
                         });
                 });

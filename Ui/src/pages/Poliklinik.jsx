@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { muayeneService } from '../services/muayeneService';
+import { hastaCagriService, cagriEkraniAdresi } from '../services/hastaCagriService';
 import { hastaService } from '../services/hastaService';
 import { getApiErrorMessage } from '../utils/apiError';
 import { muayeneDurumEtiket } from '../utils/muayeneSecenekleri';
@@ -49,6 +50,84 @@ function timeSpanSaat(deger) {
   return deger ? String(deger).slice(0, 5) : '-';
 }
 
+function CagriEkraniMenusu({ servisNo }) {
+  const [acik, setAcik] = useState(false);
+  const [ayar, setAyar] = useState(null);
+  const [yukleniyor, setYukleniyor] = useState(false);
+  const [hata, setHata] = useState('');
+  const [secilenler, setSecilenler] = useState([]);
+
+  const ac = async () => {
+    if (acik) {
+      setAcik(false);
+      return;
+    }
+    setSecilenler(servisNo ? [Number(servisNo)] : []);
+    setAcik(true);
+    if (ayar) return;
+    setYukleniyor(true);
+    setHata('');
+    try {
+      const { data } = await hastaCagriService.ekranAyarlari();
+      setAyar(data?.data ?? null);
+    } catch (err) {
+      setHata(getApiErrorMessage(err, 'Çağrı ekranı ayarları alınamadı'));
+      setAcik(false);
+    } finally {
+      setYukleniyor(false);
+    }
+  };
+
+  const secimDegistir = (polNo) => {
+    setSecilenler((liste) => (liste.includes(polNo) ? liste.filter((p) => p !== polNo) : [...liste, polNo]));
+  };
+
+  const ekraniAc = () => {
+    window.open(cagriEkraniAdresi(ayar.anahtar, secilenler), '_blank', 'noopener');
+    setAcik(false);
+  };
+
+  return (
+    <div className="pk-cagri-menu">
+      <Bildirim mesaj={hata} onKapat={() => setHata('')} />
+      <button type="button" className="ui-btn" onClick={ac} aria-expanded={acik} disabled={yukleniyor}>
+        {yukleniyor ? <span className="ui-spinner" /> : <Ikon ad="pano" />}
+        Çağrı Ekranı
+      </button>
+      {acik && ayar && (
+        <div className="pk-cagri-menu-panel">
+          <div className="pk-cagri-menu-baslik">Ekranda hangi poliklinikler gösterilsin?</div>
+          <div className="pk-cagri-menu-liste">
+            {ayar.poliklinikler.map((p) => (
+              <label key={p.polNo} className="pk-cagri-menu-secenek">
+                <input
+                  type="checkbox"
+                  checked={secilenler.includes(p.polNo)}
+                  onChange={() => secimDegistir(p.polNo)}
+                />
+                <span>{p.ad}</span>
+              </label>
+            ))}
+          </div>
+          <button type="button" className="ui-btn ui-btn-birincil pk-cagri-menu-ac" onClick={ekraniAc}>
+            {secilenler.length === 0
+              ? 'Tüm poliklinikler için aç'
+              : `${secilenler.length} poliklinik için aç`}
+          </button>
+          <div className="pk-cagri-menu-not">
+            Seçim yapmazsanız tüm poliklinikler gösterilir. Ekran yeni sekmede açılır; bekleme salonundaki TV'nin
+            tarayıcısında bu adresi kullanın.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function cagriZamani(deger) {
+  return deger ? new Date(deger).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+}
+
 const DURUM_SEKMELERI = [
   { anahtar: 'tumu', etiket: 'Tümü' },
   { anahtar: 'bekleyen', etiket: 'Muayene Bekleyen' },
@@ -75,9 +154,13 @@ function PoliklinikHastaListesi({
   const [aramaMetni, setAramaMetni] = useState('');
   const [durumFiltre, setDurumFiltre] = useState('tumu');
   const [isaretlenenId, setIsaretlenenId] = useState(null);
+  const [cagriDurumlari, setCagriDurumlari] = useState({});
+  const [cagriIslemdeId, setCagriIslemdeId] = useState(null);
+  const [cagriBilgi, setCagriBilgi] = useState('');
 
   const aralikGecersiz = baslangicTarih > bitisTarih;
   const tekGun = baslangicTarih === bitisTarih;
+  const cagriYapilabilir = tekGun && baslangicTarih === bugun();
   const secilenServisAdi = servisler.find((s) => String(s.servisNo) === servisNo)?.servisAdi;
 
   const hastalariYukle = useCallback(async () => {
@@ -85,19 +168,68 @@ function PoliklinikHastaListesi({
     setYukleniyor(true);
     setHata('');
     try {
-      const { data } = await muayeneService.poliklinikHastaListesiGetir(
-        servisNo,
-        `${baslangicTarih}T00:00:00`,
-        `${bitisTarih}T23:59:59`
+      const [liste, durumlar] = await Promise.all([
+        muayeneService.poliklinikHastaListesiGetir(
+          servisNo,
+          `${baslangicTarih}T00:00:00`,
+          `${bitisTarih}T23:59:59`
+        ),
+        cagriYapilabilir
+          ? hastaCagriService.durumlar(servisNo, baslangicTarih).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      setHastalar(liste.data?.data || []);
+      setCagriDurumlari(
+        Object.fromEntries((durumlar?.data?.data || []).map((d) => [d.muayeneId, d]))
       );
-      setHastalar(data?.data || []);
     } catch (err) {
       setHastalar([]);
+      setCagriDurumlari({});
       setHata(getApiErrorMessage(err, 'Hasta listesi alınamadı'));
     } finally {
       setYukleniyor(false);
     }
-  }, [servisNo, baslangicTarih, bitisTarih, aralikGecersiz]);
+  }, [servisNo, baslangicTarih, bitisTarih, aralikGecersiz, cagriYapilabilir]);
+
+  const hastaCagir = async (kayit) => {
+    setCagriIslemdeId(kayit.muayeneId);
+    setHata('');
+    try {
+      const { data } = await hastaCagriService.cagir(kayit.muayeneId);
+      const c = data?.data;
+      if (c) {
+        setCagriDurumlari((d) => ({
+          ...d,
+          [c.muayeneId]: {
+            muayeneId: c.muayeneId,
+            siraNo: c.siraNo,
+            cagriSayisi: c.cagriNo,
+            sonCagriZamani: c.cagrilmaZamani,
+            gelmedi: false,
+          },
+        }));
+        setCagriBilgi(`${kayit.ad} ${kayit.soyad} çağrıldı (sıra ${c.siraNo}).`);
+      }
+    } catch (err) {
+      setHata(getApiErrorMessage(err, 'Hasta çağrılamadı'));
+    } finally {
+      setCagriIslemdeId(null);
+    }
+  };
+
+  const cagriGelmedi = async (kayit) => {
+    if (!window.confirm(`${kayit.ad} ${kayit.soyad} çağrıya gelmedi olarak işaretlensin mi?`)) return;
+    setCagriIslemdeId(kayit.muayeneId);
+    setHata('');
+    try {
+      await hastaCagriService.gelmedi(kayit.muayeneId);
+      setCagriDurumlari((d) => ({ ...d, [kayit.muayeneId]: { ...d[kayit.muayeneId], gelmedi: true } }));
+    } catch (err) {
+      setHata(getApiErrorMessage(err, 'Gelmedi işareti konulamadı'));
+    } finally {
+      setCagriIslemdeId(null);
+    }
+  };
 
   useEffect(() => {
     if (!servisNo) {
@@ -175,6 +307,7 @@ function PoliklinikHastaListesi({
     <>
       <Bildirim mesaj={servisHata} />
       <Bildirim mesaj={hata} />
+      <Bildirim mesaj={cagriBilgi} tip="basari" onKapat={() => setCagriBilgi('')} />
       {aralikGecersiz && <Bildirim mesaj="Başlangıç tarihi bitiş tarihinden büyük olamaz." tip="uyari" />}
 
       <section className="ui-kart pk-arac">
@@ -210,6 +343,7 @@ function PoliklinikHastaListesi({
             </button>
           </div>
           <div className="ui-arac-bosluk" />
+          <CagriEkraniMenusu servisNo={servisNo} />
           <button
             type="button"
             className="ui-btn ui-btn-ikon"
@@ -298,6 +432,9 @@ function PoliklinikHastaListesi({
                     {gosterilecek.map((k, i) => {
                       const gelmedi = !k.muayeneVarMi && k.randevuyaGelmedi;
                       const isaretleniyor = isaretlenenId === k.dosyaId && !k.muayeneVarMi;
+                      const cagri = k.muayeneVarMi ? cagriDurumlari[k.muayeneId] : null;
+                      const cagrilabilir = cagriYapilabilir && k.muayeneVarMi;
+                      const cagriIslemde = cagriIslemdeId === k.muayeneId && k.muayeneVarMi;
                       return (
                       <tr
                         key={k.muayeneId ?? `r-${k.dosyaId}`}
@@ -327,9 +464,53 @@ function PoliklinikHastaListesi({
                           ) : (
                             <span className="ui-rozet ui-rozet-nokta ui-rozet-uyari">Bekliyor</span>
                           )}
+                          {cagri && (
+                            <div className="pk-cagri-durum ui-sayi">
+                              <span className="pk-cagri-sira">Sıra {cagri.siraNo}</span>
+                              {cagri.cagriSayisi > 0 &&
+                                (cagri.gelmedi ? (
+                                  <span className="pk-cagri-gelmedi">Çağrıya gelmedi</span>
+                                ) : (
+                                  <span>
+                                    Çağrıldı {cagriZamani(cagri.sonCagriZamani)}
+                                    {cagri.cagriSayisi > 1 ? ` · ${cagri.cagriSayisi}. kez` : ''}
+                                  </span>
+                                ))}
+                            </div>
+                          )}
                         </td>
                         <td className="ui-tablo-sag">
                           <div className="pk-aksiyonlar">
+                            {cagrilabilir && (
+                              <button
+                                type="button"
+                                className={`ui-btn ui-btn-kucuk pk-cagir-btn${cagri?.cagriSayisi ? '' : ' ui-btn-birincil'}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  hastaCagir(k);
+                                }}
+                                disabled={cagriIslemde}
+                                title="Hastayı bekleme salonu ekranından çağır"
+                              >
+                                {cagriIslemde ? <span className="ui-spinner" /> : <Ikon ad="gonder" />}
+                                {cagri?.cagriSayisi ? 'Tekrar Çağır' : 'Çağır'}
+                              </button>
+                            )}
+                            {cagrilabilir && cagri?.cagriSayisi > 0 && !cagri.gelmedi && (
+                              <button
+                                type="button"
+                                className="ui-btn ui-btn-kucuk ui-btn-hayalet pk-gelmedi-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  cagriGelmedi(k);
+                                }}
+                                disabled={cagriIslemde}
+                                title="Çağrılan hasta gelmedi"
+                              >
+                                <Ikon ad="takvimX" />
+                                Gelmedi
+                              </button>
+                            )}
                             {!k.muayeneVarMi && (
                               <button
                                 type="button"

@@ -10,6 +10,7 @@ import Poliklinik from './pages/Poliklinik';
 import SistemYonetimi from './pages/SistemYonetimi';
 import Raporlama from './pages/Raporlama';
 import HastaPanel from './pages/HastaPanel';
+import CagriEkrani from './pages/CagriEkrani';
 import { ROLLER } from './utils/jwt';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/cagri-ekrani" element={<CagriEkrani />} />
           <Route
             path="/hasta"
             element={

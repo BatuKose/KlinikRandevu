@@ -27,6 +27,7 @@ builder.Services.ConfigureServiceManager();
 builder.Services.ConfigureRateLimiter();
 builder.Services.ConfigureJWTToken(builder.Configuration);
 builder.Services.ConfigureHangfire(builder.Configuration);
+builder.Services.ConfigureHastaCagri();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient("Groq", c =>
 {
@@ -84,5 +85,6 @@ app.UseHttpsRedirection();
 app.UseCors("AllowAll");
 app.UseRateLimiter();
 
+app.MapHastaCagriHub();
 app.MapControllers().RequireRateLimiting("RateLimit");// bütün apilere rate limit uygulanacak
 app.Run();

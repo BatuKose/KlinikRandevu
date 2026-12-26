@@ -12,5 +12,6 @@ namespace Entities.Models
         public string RandevuIptalNedeni { get; set; }
         public bool AciklamaZorunlu { get; set; }
         public bool Aktif{ get; set; }
+        public bool SadeceHastaGirer { get; set; } = false;
     }
 }

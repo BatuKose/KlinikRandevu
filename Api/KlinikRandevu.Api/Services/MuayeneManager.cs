@@ -731,16 +731,19 @@ namespace Services
                 <p>Toplam: <strong>{randevular.Count} randevu</strong></p>
             </div>";
         }
-        public async Task<Randevu>RandevuIptalAsync(int randevuId,int iptalnedeni,string? iptalAciklama)
+        public async Task<Randevu>RandevuIptalAsync(int randevuId,int iptalnedeni,string? iptalAciklama, bool personelMi)
         {
             var iptalNedeni = await _repositoryManager.SistemParametresi.RandevuIptalNedenleriniGetirId(iptalnedeni);
 
-            if (iptalNedeni is null)
+            if (iptalNedeni is null) 
                 throw new NotFoundException("Seçilen iptal nedeni bulunamadı.");
 
             if (!iptalNedeni.Aktif)
                 throw new BadRequestException("Bu iptal nedeni artık kullanılmıyor.");
-
+           if(personelMi && iptalNedeni.SadeceHastaGirer)
+            {
+                throw new BadRequestException("Seçilen iptal nedenini sadece hastalar girebilir");
+            }
             if (iptalNedeni.AciklamaZorunlu && string.IsNullOrWhiteSpace(iptalAciklama))
                 throw new BadRequestException("Bu iptal nedeni için açıklama zorunludur.");
             var randevu= await _repositoryManager.Muayene.GetRandevuById(randevuId);

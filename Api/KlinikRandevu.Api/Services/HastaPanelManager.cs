@@ -220,7 +220,7 @@ namespace Services
                 }
             }
             var aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
-            await _muayeneService.RandevuIptalAsync(randevuId, model.IptalNedeniId, aciklama);
+            await _muayeneService.RandevuIptalAsync(randevuId, model.IptalNedeniId, aciklama,personelMi);
         }
 
         public async Task<List<HastaPanelMuayeneDTO>> MuayenelerimGetirAsync()

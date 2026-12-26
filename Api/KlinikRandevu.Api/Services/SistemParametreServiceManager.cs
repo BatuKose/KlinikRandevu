@@ -420,7 +420,8 @@ namespace Services
                 Id = x.Id,
                 RandevuIptalNedeni = x.RandevuIptalNedeni,
                 AciklamaZorunlu = x.AciklamaZorunlu,
-                Aktif = x.Aktif
+                Aktif = x.Aktif,
+                SadeceHastaGirebilir = x.SadeceHastaGirer
             }).ToList();
         }
 
@@ -431,7 +432,8 @@ namespace Services
             {
                 RandevuIptalNedeni = neden,
                 AciklamaZorunlu = model.AciklamaZorunlu,
-                Aktif = true
+                Aktif = true,
+                SadeceHastaGirer=model.SadeceHastaGirebilir
             };
             _repositoryManager.SistemParametresi.RandevuIptalNedeniEkle(entity);
             await _repositoryManager.saveAsyc();
@@ -451,6 +453,7 @@ namespace Services
 
             entity.RandevuIptalNedeni = await IptalNedeniDogrula(model, id);
             entity.AciklamaZorunlu = model.AciklamaZorunlu;
+            entity.SadeceHastaGirer=model.SadeceHastaGirebilir;
             logYaz("IptalNedeniGuncelleme", id, "RandevuIptalNedenleri");
             await _repositoryManager.saveAsyc();
         }

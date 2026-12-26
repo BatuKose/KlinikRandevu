@@ -114,7 +114,8 @@ namespace Presentation.Controllers
         [HttpPatch("randevuiptalet")]
         public async Task<IActionResult> RandevuIptalEt([FromQuery] int id,int iptalNedeni,string?iptalAciklama)
         {
-            var result = await _ServiceManager.MuayeneService.RandevuIptalAsync(id,iptalNedeni,iptalAciklama);
+            bool personelMi = User.IsInRole("Personel");
+            var result = await _ServiceManager.MuayeneService.RandevuIptalAsync(id,iptalNedeni,iptalAciklama,personelMi);
             return Ok("Randevu iptal edilmiştir");
         }
         [HttpPost("randevuluHastalarinBilgileri")]

@@ -549,7 +549,7 @@ namespace KlinikRandevu.Migrations
                             Address = "BURSA, Türkiye",
                             BirthDate = new DateTime(2001, 2, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BloodType = 6,
-                            CreatedAt = new DateTime(2026, 12, 19, 20, 24, 20, 506, DateTimeKind.Local).AddTicks(3054),
+                            CreatedAt = new DateTime(2026, 12, 26, 16, 32, 39, 171, DateTimeKind.Local).AddTicks(1687),
                             Gender = 2,
                             IsActive = true,
                             Name = "BATUHAN",
@@ -775,6 +775,9 @@ namespace KlinikRandevu.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("SadeceHastaGirer")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.ToTable("RandevuIptalNedenleri");
@@ -862,7 +865,7 @@ namespace KlinikRandevu.Migrations
                             Aciklama = "D1: Aktif mi (EVET/HAYIR), D2: Hata mesajı",
                             Aktif = true,
                             Deger1 = "EVET",
-                            OlusturmaTarihi = new DateTime(2026, 12, 19, 20, 24, 20, 507, DateTimeKind.Local).AddTicks(4042),
+                            OlusturmaTarihi = new DateTime(2026, 12, 26, 16, 32, 39, 173, DateTimeKind.Local).AddTicks(1203),
                             ParametreAdi = "KADIN_DOGUM_ERKEK_YASAKLA"
                         },
                         new
@@ -873,7 +876,7 @@ namespace KlinikRandevu.Migrations
                             Deger1 = "EVET",
                             Deger2 = "0",
                             Deger3 = "16",
-                            OlusturmaTarihi = new DateTime(2026, 12, 19, 20, 24, 20, 507, DateTimeKind.Local).AddTicks(4064),
+                            OlusturmaTarihi = new DateTime(2026, 12, 26, 16, 32, 39, 173, DateTimeKind.Local).AddTicks(1217),
                             ParametreAdi = "PEDIATRI_YAS_LIMITI"
                         });
                 });

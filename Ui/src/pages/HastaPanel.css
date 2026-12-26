@@ -1,6 +1,45 @@
 .hp-sayfa {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background: var(--renk-arkaplan);
+  --hp-ortu-ust: 92%;
+  --hp-ortu-orta: 80%;
+  --hp-ortu-alt: 55%;
+}
+
+.hp-sayfa::before,
+.hp-sayfa::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hp-sayfa::before {
+  z-index: -2;
+  background: var(--hp-resim) center 60% / cover no-repeat;
+  transition: filter 0.3s ease;
+}
+
+.hp-sayfa::after {
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--renk-arkaplan) var(--hp-ortu-ust), transparent) 0%,
+    color-mix(in srgb, var(--renk-arkaplan) var(--hp-ortu-orta), transparent) 40%,
+    color-mix(in srgb, var(--renk-arkaplan) var(--hp-ortu-alt), transparent) 100%
+  );
+}
+
+[data-tema='koyu'] .hp-sayfa {
+  --hp-ortu-ust: 90%;
+  --hp-ortu-orta: 80%;
+  --hp-ortu-alt: 50%;
+}
+
+[data-tema='koyu'] .hp-sayfa::before {
+  filter: brightness(0.4) saturate(0.7) hue-rotate(-12deg) contrast(1.05);
 }
 
 .hp-ust {

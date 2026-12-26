@@ -14,6 +14,7 @@ import HastaDegerlendirmeler from '../components/hastaPanel/HastaDegerlendirmele
 import HastaAiAsistan from '../components/hastaPanel/HastaAiAsistan';
 import DoktorPuanlari from '../components/doktorPuanlari/DoktorPuanlari';
 import { paraFormat, saatFormat, tarihFormat, yaklasanMi } from '../components/hastaPanel/hastaPanelYardimci';
+import hastaPanelResmi from '../assets/hasta-panel-klinik.jpg';
 import './HastaPanel.css';
 
 const SEKMELER = [
@@ -101,7 +102,7 @@ export default function HastaPanel() {
   }, [randevular, muayeneler]);
 
   return (
-    <div className="hp-sayfa">
+    <div className="hp-sayfa" style={{ '--hp-resim': `url(${hastaPanelResmi})` }}>
       <header className="hp-ust">
         <div className="hp-ust-ic">
           <div className="hp-marka">

@@ -8,6 +8,7 @@ function IptalNedeniModal({ neden, onKaydet, onKapat }) {
   const [form, setForm] = useState({
     randevuIptalNedeni: neden?.randevuIptalNedeni || '',
     aciklamaZorunlu: neden?.aciklamaZorunlu ?? false,
+    sadeceHastaGirebilir: neden?.sadeceHastaGirebilir ?? false,
   });
   const [yukleniyor, setYukleniyor] = useState(false);
   const [hata, setHata] = useState('');
@@ -20,6 +21,7 @@ function IptalNedeniModal({ neden, onKaydet, onKapat }) {
       await onKaydet({
         randevuIptalNedeni: form.randevuIptalNedeni.trim(),
         aciklamaZorunlu: form.aciklamaZorunlu,
+        sadeceHastaGirebilir: form.sadeceHastaGirebilir,
       });
     } catch (err) {
       setHata(getApiErrorMessage(err, 'İptal nedeni kaydedilemedi'));
@@ -54,6 +56,14 @@ function IptalNedeniModal({ neden, onKaydet, onKapat }) {
               onChange={(e) => setForm((f) => ({ ...f, aciklamaZorunlu: e.target.checked }))}
             />
             <span>İptal ederken açıklama girilmesi zorunlu olsun</span>
+          </label>
+          <label className="form-alani iptal-nedeni-checkbox">
+            <input
+              type="checkbox"
+              checked={form.sadeceHastaGirebilir}
+              onChange={(e) => setForm((f) => ({ ...f, sadeceHastaGirebilir: e.target.checked }))}
+            />
+            <span>Bu nedeni sadece hasta seçebilsin</span>
           </label>
           <Bildirim mesaj={hata} onKapat={() => setHata('')} />
           <div className="modal-footer">
@@ -170,6 +180,7 @@ export default function RandevuIptalNedenleri() {
                 <th>ID</th>
                 <th>İptal Nedeni</th>
                 <th>Açıklama</th>
+                <th>Seçebilen</th>
                 <th>Durum</th>
                 <th>İşlem</th>
               </tr>
@@ -177,7 +188,7 @@ export default function RandevuIptalNedenleri() {
             <tbody>
               {gosterilecek.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="bos-satir">Tanımlı iptal nedeni bulunamadı</td>
+                  <td colSpan={6} className="bos-satir">Tanımlı iptal nedeni bulunamadı</td>
                 </tr>
               ) : (
                 gosterilecek.map((n) => (
@@ -187,6 +198,11 @@ export default function RandevuIptalNedenleri() {
                     <td>
                       <span className={`badge ${n.aciklamaZorunlu ? 'badge-aktif' : 'badge-pasif'}`}>
                         {n.aciklamaZorunlu ? 'Zorunlu' : 'İsteğe bağlı'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${n.sadeceHastaGirebilir ? 'badge-aktif' : 'badge-pasif'}`}>
+                        {n.sadeceHastaGirebilir ? 'Sadece hasta' : 'Herkes'}
                       </span>
                     </td>
                     <td>
